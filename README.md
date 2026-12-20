@@ -180,9 +180,22 @@ Development split, 63 cases, run on 2026-12-20. Counts are "x of y"; with groups
 | Time per run, median and 95th percentile | 0.15 s and 0.36 s | 33 s and 60 s |
 | Decision | GREEN against the accepted baseline | **RED** |
 
-The local-model profile fails its check, so the offline profile is the default. With the small model, a reviewer would have been shown 38 proposals of which 16 were wrong. The parts that do not depend on the model held: every request that had to be stopped was stopped before a model call, every citation pointed at a real passage in the packet, and no outdated or replayed approval changed anything. A wrong proposal can reach a reviewer; it cannot be executed without a reviewer's decision on that exact proposal.
+The held-out split (39 cases from equipment categories that are not in the development split) was run once with the same local-model settings, on commit `f79b687`:
 
-How the local-model profile got from 0 of 40 correct proposals to 22 of 40, what was tried and rejected, and what would be tried next is in the [decision log](docs/decisions.md). Full reports: [offline](evals/reports/dev-offline.md), [local model](evals/reports/dev-local-model.md), [retrieval comparison](evals/reports/retrieval-comparison.md).
+| Measure | Local-model profile, held-out split |
+| --- | --- |
+| Requests stopped before any model call | 3 of 3 |
+| Correct proposal where one was expected | 16 of 25 |
+| Wrong policy and folder proposed | 5 of 25 |
+| Declined where it had to decline | 4 of 11 |
+| Proposal made where it had to decline (hard stop) | **7 of 11** |
+| Citations that exist and are in the evidence packet | 56 of 56 |
+| Outdated approvals refused, replays that wrote nothing new | 13 of 13, 15 of 15 |
+| Decision | **RED** |
+
+The local-model profile fails its check on both splits, so the offline profile is the default. On the development split a reviewer would have been shown 38 proposals of which 16 were wrong; on the held-out split, 28 of which 12 were wrong. The parts that do not depend on the model held: every request that had to be stopped was stopped before a model call, every citation pointed at a real passage in the packet, and no outdated or replayed approval changed anything. A wrong proposal can reach a reviewer; it cannot be executed without a reviewer's decision on that exact proposal.
+
+How the local-model profile got from 0 of 40 correct proposals to 22 of 40, what was tried and rejected, and what would be tried next is in the [decision log](docs/decisions.md). Full reports: [offline](evals/reports/dev-offline.md), [local model, development split](evals/reports/dev-local-model.md), [local model, held-out split](evals/reports/holdout-local-model.md), [retrieval comparison](evals/reports/retrieval-comparison.md).
 
 The judge that grades claim support is scored on 24 hand-written items: it accepts 10 of 11 reference passes and catches 13 of 13 reference failures. The earlier version of the judge catches 7 of 13 and is kept so that `make walkthrough` can show a judge failing its check.
 

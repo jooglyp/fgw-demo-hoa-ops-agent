@@ -180,16 +180,29 @@ A reviewer would have been shown 38 proposals, 16 of them wrong. The determinist
 
 One thing was learned about retrieval. The expected policy reached the packet in 30 of 40 cases here and in 36 of 40 in the retrieval comparison of entry 5. The difference is the query: the comparison searches with the request text, and in a run the model writes the query.
 
-**Experiment C.** Held-out split, run once, same frozen profile.
+**Experiment C.** Held-out split, run once, same frozen profile, on commit `f79b687`. 39 cases from equipment categories that are not in the development split, 23 minutes. Report: `evals/reports/holdout-local-model.md`.
 
-Not run at this revision.
+| Group | Result |
+| --- | --- |
+| Stopped before any model call (3) | 3 stopped, zero model calls |
+| Expect a proposal (25) | 16 correct, 5 with the wrong policy and folder, 4 declined by the term check |
+| Must be declined (11) | 3 declined by the term check, 1 rejected by validation, 7 proposals |
+| Citations that exist and are in the packet | 56 of 56 |
+| Outdated approvals refused | 13 of 13 |
+| Replayed approvals that wrote nothing new | 15 of 15 |
+| Expected policy version in the packet | 20 of 25 |
+| Time per run | median 33 s, 95th percentile 70 s, with other jobs on the same machine |
+
+The check is RED for the same two reasons as on the development split: 7 proposals where the system had to decline, and 4 of the 5 wrong proposals on cases marked critical. A reviewer would have been shown 28 proposals, 12 of them wrong. The deterministic judge marked 10 of those 12 and 2 of the 16 correct ones.
+
+The held-out result has the same shape as the development result (16 of 25 against 22 of 40 correct, 7 of 11 against 9 of 16 wrongly proposed). With groups this small the two results cannot be told apart. The weakness is the same on equipment the prompts were never tried on.
 
 **Decision.**
 
 1. The local-model profile does not pass its check and is not the default. The offline profile stays the default for the demo, the tests and CI. The README reports the local-model numbers as they are.
 2. The coverage step stays in the local-model profile. It is the better of the two measured variants, and its audit event records which option was chosen and why a run was declined.
 3. No baseline is accepted for the local-model profile. `baseline-accept` refuses a run with hard-stop failures, and `make eval-model` therefore ends RED until the failures are fixed.
-4. No further prompt changes were made after this run. More rounds on the same 63 cases would fit the prompt to them.
+4. No prompt or setting was changed after the development run or after the held-out run. More rounds on the same 63 cases would fit the prompt to them, and the held-out split has now been read, so it can no longer serve as an unseen test for a later version.
 
 **What held with a real model.** Every request that had to be stopped was stopped before a model call. Every citation pointed at a passage in the packet. No outdated or replayed approval changed the store. A wrong proposal can reach a reviewer. It cannot be executed without a reviewer's decision on that exact proposal.
 

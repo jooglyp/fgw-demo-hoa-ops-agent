@@ -55,7 +55,7 @@ def grammar_schema(schema: Any) -> Any:
 
 class LlamaCppModel:
     def __init__(self, model_dir: Path, n_ctx: int = 4096) -> None:
-        from llama_cpp import Llama  # optional dependency
+        from llama_cpp import Llama  # pyright: ignore[reportMissingImports]
 
         path = model_dir / LLM_FILENAME
         if not path.exists():

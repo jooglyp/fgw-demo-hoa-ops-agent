@@ -192,7 +192,7 @@ def cmd_trace(args: argparse.Namespace) -> int:
 # -- model bootstrap ----------------------------------------------------------
 def cmd_model_bootstrap(_args: argparse.Namespace) -> int:
     """Download the local models once and record the exact revisions that were fetched."""
-    from huggingface_hub import HfApi, hf_hub_download
+    from huggingface_hub import HfApi, hf_hub_download  # pyright: ignore[reportMissingImports]
 
     from .models import llamacpp
     from .retrieval import dense, rerank
@@ -229,8 +229,8 @@ def cmd_model_bootstrap(_args: argparse.Namespace) -> int:
             "runtime": "fastembed (ONNX)",
         }
 
-    from fastembed import TextEmbedding
-    from fastembed.rerank.cross_encoder import TextCrossEncoder
+    from fastembed import TextEmbedding  # pyright: ignore[reportMissingImports]
+    from fastembed.rerank.cross_encoder import TextCrossEncoder  # pyright: ignore[reportMissingImports]
 
     dense.FastEmbedEmbedder(settings.model_dir).embed(["warm up"])
     record["embedder"] = fastembed_entry(

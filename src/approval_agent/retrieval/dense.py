@@ -55,7 +55,7 @@ class HashingEmbedder:
 
 class FastEmbedEmbedder:
     def __init__(self, cache_dir: Path, model_id: str = EMBED_MODEL_ID) -> None:
-        from fastembed import TextEmbedding  # optional dependency
+        from fastembed import TextEmbedding  # pyright: ignore[reportMissingImports]
 
         self.name = model_id
         self._model = TextEmbedding(

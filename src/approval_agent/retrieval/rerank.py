@@ -33,7 +33,7 @@ class FastEmbedReranker:
     def __init__(self, cache_dir: Path, model_id: str = RERANK_MODEL_ID) -> None:
         import os
 
-        from fastembed.rerank.cross_encoder import TextCrossEncoder  # optional dependency
+        from fastembed.rerank.cross_encoder import TextCrossEncoder  # pyright: ignore[reportMissingImports]
 
         self.name = model_id
         self._model = TextCrossEncoder(
