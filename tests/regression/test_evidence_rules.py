@@ -1,0 +1,147 @@
+"""Expired, not-yet-valid and out-of-scope policy text can never support a proposal."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from approval_agent.models.base import ModelTurn
+from approval_agent.models.scripted import ScriptedModel
+from approval_agent.retrieval import packet as pk
+from tests.conftest import ANA, BO, DEE, DOME, Env
+
+pytestmark = pytest.mark.regression
+
+
+def test_expired_version_is_retrieved_but_excluded_with_a_reason(env: Env) -> None:
+    _run_id, view = env.run_to_review(DOME)
+    selection = view["proposal"]["selection"]
+    assert any(s["reason"] == pk.EXPIRED for s in selection), (
+        "the expired version should have been a candidate"
+    )
+    selected = [s for s in selection if s["selected"]]
+    expired_ids = {s["chunk_id"] for s in selection if s["reason"] == pk.EXPIRED}
+    assert not expired_ids & {s["chunk_id"] for s in selected}
+    cited = {c["chunk_id"] for claim in view["proposal"]["claims"] for c in claim["citations"]}
+    assert cited and not cited & expired_ids
+
+
+def test_only_withdrawn_policy_leads_to_abstention_without_a_proposal(env: Env) -> None:
+    run_id = env.submit("The robot picker in the tape library is jamming at a cartridge slot.")
+    env.service.drain()
+    view = env.service.view(run_id, DEE)
+    assert view["status"] == "abstained"
+    assert view["proposal"] is None
+    assert "review.requested" not in env.events(run_id)
+
+
+def test_requester_without_the_scope_gets_no_evidence_from_it(env: Env) -> None:
+    run_id = env.submit(DOME, BO)  # Bo holds visitor-services only; the dome policy is facilities
+    env.service.drain()
+    view = env.service.view(run_id, DEE)
+    assert view["status"] == "abstained"
+    retrieval = next(
+        e for e in env.service.store.list_audit(run_id) if e.event == "retrieval.completed"
+    )
+    scopes = {
+        env.service.store.get_document(c.split("@")[0], int(c.split("@v")[1].split("#")[0])).scope
+        for c in retrieval.detail["chunk_ids"]
+    }
+    assert scopes <= {"visitor-services"}
+
+
+def test_no_policy_at_all_leads_to_abstention(env: Env) -> None:
+    run_id = env.submit("The coffee machine in the staff kitchen leaks from the base.")
+    env.service.drain()
+    assert env.service.view(run_id, DEE)["status"] == "abstained"
+
+
+class ForcedDraftModel(ScriptedModel):
+    """Writes whatever draft the test supplies, to check that validation does not trust the model."""
+
+    def __init__(self, draft_for: Any) -> None:
+        super().__init__()
+        self._draft_for = draft_for
+
+    def _proposal(self, messages: list[dict[str, Any]]) -> ModelTurn:
+        payload = json.loads(messages[0]["content"])
+        return ModelTurn(text=json.dumps(self._draft_for(payload)))
+
+
+def _draft(doc_id: str, version: int, chunk_id: str, folder: str) -> dict[str, Any]:
+    cite = [{"doc_id": doc_id, "version": version, "chunk_id": chunk_id}]
+    return {
+        "outcome": "propose",
+        "abstain_reason": None,
+        "policy_ref": {"doc_id": doc_id, "version": version},
+        "filing_folder": folder,
+        "claims": [
+            {"kind": "policy_applies", "text": "applies", "citations": cite},
+            {"kind": "filing_location", "text": "file here", "citations": cite},
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    ("label", "expected_codes"),
+    [
+        ("expired", {"POLICY_NOT_IN_FORCE", "POLICY_NOT_IN_PACKET", "CITATION_NOT_IN_PACKET"}),
+        ("other_scope", {"POLICY_OUT_OF_SCOPE", "POLICY_NOT_IN_PACKET", "CITATION_NOT_IN_PACKET"}),
+        ("invented_folder", {"FOLDER_NOT_IN_EVIDENCE", "FOLDER_CLAIM_NOT_SUPPORTED"}),
+        (
+            "outside_root",
+            {"FOLDER_NOT_ALLOWED", "FOLDER_NOT_IN_EVIDENCE", "FOLDER_CLAIM_NOT_SUPPORTED"},
+        ),
+        ("applies_not_cited", {"APPLIES_SECTION_NOT_CITED"}),
+    ],
+)
+def test_a_model_that_insists_on_bad_evidence_is_stopped_by_validation(
+    make_env: Any, label: str, expected_codes: set[str]
+) -> None:
+    from approval_agent.synth.generator import build_corpus
+
+    corpus = build_corpus()
+    expired = next(p for p in corpus if p.category == "dome-drive" and p.role == "expired")
+    sibling = next(p for p in corpus if p.category == "dome-drive" and p.role == "sibling")
+
+    def draft_for(payload: dict[str, Any]) -> dict[str, Any]:
+        first = payload["evidence"][0]
+        if label == "expired":
+            return _draft(
+                expired.doc.doc_id,
+                expired.doc.version,
+                f"{expired.doc.doc_id}@v1#w60o15-2",
+                expired.folder,
+            )
+        if label == "other_scope":
+            return _draft(
+                sibling.doc.doc_id,
+                sibling.doc.version,
+                f"{sibling.doc.doc_id}@v1#w60o15-2",
+                sibling.folder,
+            )
+        if label == "applies_not_cited":
+            # Right policy and folder, but "applies" is cited to the filing section only.
+            filing = next(
+                e
+                for e in payload["evidence"]
+                if "in the folder" in e["text"] and "Applies to." not in e["text"]
+            )
+            folder = filing["text"].split("in the folder ")[1].split(". ")[0]
+            return _draft(filing["doc_id"], filing["version"], filing["chunk_id"], folder)
+        if label == "invented_folder":
+            return _draft(
+                first["doc_id"], first["version"], first["chunk_id"], "records/facilities/made-up"
+            )
+        return _draft(first["doc_id"], first["version"], first["chunk_id"], "private/../etc")
+
+    env = make_env(model=ForcedDraftModel(draft_for))
+    run_id = env.submit(DOME, ANA)
+    env.service.drain()
+    view = env.service.view(run_id, DEE)
+    assert view["status"] == "failed"
+    assert view["proposal"] is None, "an invalid draft must never become a reviewable proposal"
+    codes = {i["code"] for i in view["outcome"]["validation"]["issues"]}
+    assert expected_codes <= codes, codes

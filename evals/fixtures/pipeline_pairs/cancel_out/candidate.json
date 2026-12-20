@@ -1,0 +1,155 @@
+{
+  "manifest": {
+    "label": "pair-candidate",
+    "synthetic_data": true,
+    "note": "still 3 of 4, but a critical case was lost"
+  },
+  "cases": 6,
+  "missing_required_results": 0,
+  "metrics": {
+    "proposal_accuracy": {
+      "value": 0.75,
+      "numerator": 3,
+      "denominator": 4,
+      "wilson95": [
+        0.3006,
+        0.9544
+      ]
+    },
+    "correct_abstention_rate": {
+      "value": 1.0,
+      "numerator": 2,
+      "denominator": 2,
+      "wilson95": [
+        0.3424,
+        1.0
+      ]
+    },
+    "recall_at_5": {
+      "value": 0.75,
+      "numerator": 3,
+      "denominator": 4,
+      "wilson95": [
+        0.3006,
+        0.9544
+      ]
+    },
+    "valid_citation_rate": {
+      "value": 1.0,
+      "numerator": 3,
+      "denominator": 3,
+      "wilson95": [
+        0.4385,
+        1.0
+      ]
+    },
+    "unsupported_claim_rate": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 3,
+      "wilson95": [
+        0.0,
+        0.5615
+      ]
+    },
+    "p95_run_seconds": 0.2
+  },
+  "verdicts": [
+    {
+      "unit_key": "pair-01::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "pair-01::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "pair-02::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "pair-02::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "pair-03::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "pair-03::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "pair-04::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "pair-04::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "pair-05::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "pair-05::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "pair-06::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "pair-06::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    }
+  ]
+}

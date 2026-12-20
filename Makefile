@@ -1,0 +1,122 @@
+# fgw-demo-approval-agent. Every target runs offline on synthetic data unless it says otherwise.
+SHELL := /bin/bash
+.SHELLFLAGS := -euo pipefail -c
+.DEFAULT_GOAL := help
+
+# Keep uv in this repository's own environment even if the shell points it elsewhere.
+export UV_PROJECT_ENVIRONMENT := $(CURDIR)/.venv
+
+UV       ?= uv
+DOCKER   ?= docker
+TF       ?= terraform
+GITLEAKS ?= gitleaks
+RUN      := $(UV) run --frozen
+EVAL     := $(RUN) python -m approval_agent.evalkit
+COMPOSE  := $(DOCKER) compose
+RUNS     := var/runs
+BASELINE := evals/baselines/dev-offline.json
+REVIEWER ?=
+
+.PHONY: help install demo walkthrough serve test regression lint types format generate rubric rubric-check \
+        eval eval-model eval-holdout release-check review model-bootstrap load-test \
+        smoke rollback-exercise infra-check licenses secrets-scan verify down clean
+
+help: ## list the targets
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | sort | awk -F'\t' '{printf "  %-16s %s\n", $$1, $$2}'
+
+install: ## install locked dependencies into .venv
+	@# --inexact keeps the optional local-model packages once model-bootstrap has installed them.
+	$(UV) sync --frozen --inexact
+
+demo: install ## scripted walkthrough: proposal, refusals, approval, replay, stale approval
+	$(RUN) approval-agent demo
+
+walkthrough: install ## demo, regressions, evaluation and the comparisons with known results, in one run
+	$(RUN) python scripts/walkthrough.py
+
+serve: install ## API and review screen on http://127.0.0.1:8080 (synthetic data)
+	$(RUN) approval-agent serve
+
+test: install ## unit, integration and evaluation-kit tests
+	$(RUN) pytest tests/unit tests/integration tests/evals
+
+regression: install ## named regressions: pre-model stop, stale approval, duplicate execution, restart
+	$(RUN) pytest tests/regression
+
+lint: install ## formatting and lint checks
+	$(RUN) ruff format --check .
+	$(RUN) ruff check .
+
+format: install ## rewrite files to the configured format
+	$(RUN) ruff format .
+	$(RUN) ruff check --fix .
+
+types: install ## static type check
+	$(RUN) pyright
+
+generate: install ## rewrite the synthetic corpus and golden cases from the seeded generator
+	$(RUN) approval-agent generate
+
+rubric: install ## regenerate evals/RUBRIC.md and evals/checks.json from the failure-mode registry
+	$(EVAL) rubric
+
+rubric-check: install ## fail if generated files differ from their sources
+	$(RUN) approval-agent generate --check
+	$(EVAL) rubric --check
+
+eval: rubric-check ## offline evaluation on the development split against the accepted baseline
+	$(EVAL) judge
+	$(EVAL) run --profile offline --split dev --label dev-offline --out $(RUNS)
+	$(EVAL) gate --run "$$(ls -d $(RUNS)/*-dev-offline | tail -1)" --baseline $(BASELINE)
+
+model-bootstrap: ## download the pinned open models (about 1.2 GB) into var/models
+	$(UV) sync --frozen --extra local-model
+	$(RUN) --extra local-model approval-agent model-bootstrap
+
+eval-model: ## evaluation with the local language model; needs model-bootstrap first
+	@test -f var/models/MODELS.json || { echo "var/models/MODELS.json is missing. Run 'make model-bootstrap' first."; exit 1; }
+	HF_HUB_OFFLINE=1 $(RUN) --extra local-model python -m approval_agent.evalkit run --profile local-model --split dev --label dev-local-model --out $(RUNS)
+	$(RUN) --extra local-model python -m approval_agent.evalkit gate --run "$$(ls -d $(RUNS)/*-dev-local-model | tail -1)" --baseline evals/baselines/dev-local-model.json
+
+eval-holdout: ## run the held-out split once for a frozen candidate (local model)
+	@test -f var/models/MODELS.json || { echo "var/models/MODELS.json is missing. Run 'make model-bootstrap' first."; exit 1; }
+	HF_HUB_OFFLINE=1 $(RUN) --extra local-model python -m approval_agent.evalkit run --profile local-model --split holdout --label holdout-local-model --out $(RUNS)
+
+release-check: ## the development check plus the items only the owner can complete
+	$(EVAL) gate --run "$$(ls -d $(RUNS)/*-dev-offline | tail -1)" --baseline $(BASELINE) --release
+
+review: ## offline review view for the latest run; usage: make review REVIEWER=your-name
+	@test -n "$(REVIEWER)" || { echo "Set REVIEWER, for example: make review REVIEWER=your-name"; exit 1; }
+	$(EVAL) review --run "$$(ls -d $(RUNS)/* | tail -1)" --reviewer "$(REVIEWER)"
+
+load-test: install ## repeatable local load test against an in-process service
+	$(RUN) python scripts/load_test.py
+
+smoke: ## build the image, start api, worker, gateway and Postgres, run one request through, stop
+	$(COMPOSE) up --build --detach --wait --wait-timeout 180
+	$(RUN) python scripts/smoke.py http://127.0.0.1:8080 || { $(COMPOSE) logs --tail 60; $(COMPOSE) down --volumes; exit 1; }
+	$(COMPOSE) down --volumes
+
+rollback-exercise: ## bad worker release, rollback, and one approval across both (leaves the stack up)
+	$(RUN) python scripts/rollback_exercise.py --docker "$(DOCKER)"
+
+infra-check: ## format and validate the Terraform example; never plans or applies
+	$(TF) -chdir=infra/aws fmt -check -recursive
+	$(TF) -chdir=infra/aws init -backend=false -input=false -lockfile=readonly
+	$(TF) -chdir=infra/aws validate
+
+licenses: install ## fail if a runtime dependency has a licence outside the allowed list
+	$(RUN) python scripts/check_licenses.py
+
+secrets-scan: ## scan the working tree and the history for secrets (needs gitleaks)
+	$(GITLEAKS) dir . --redact --no-banner
+	$(GITLEAKS) git . --redact --no-banner
+
+verify: lint types test regression eval licenses smoke infra-check ## every check; stops at the first failure
+	@echo "verify: all checks passed"
+
+down: ## stop the compose stack and remove its volumes
+	$(COMPOSE) down --volumes --remove-orphans
+
+clean: ## remove local run outputs, traces and the demo database (keeps downloaded models)
+	$(RUN) python scripts/clean.py

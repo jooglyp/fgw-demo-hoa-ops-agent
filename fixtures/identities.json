@@ -1,0 +1,7 @@
+[
+  {"principal_id": "tech-ana", "display": "Ana, facilities technician (fictional)", "scopes": ["facilities"], "roles": ["requester"]},
+  {"principal_id": "host-bo", "display": "Bo, visitor host (fictional)", "scopes": ["visitor-services"], "roles": ["requester"]},
+  {"principal_id": "steward-cy", "display": "Cy, site steward and approver (fictional)", "scopes": ["facilities", "visitor-services"], "roles": ["requester", "approver"]},
+  {"principal_id": "ops-dee", "display": "Dee, operations lead, approver and operator (fictional)", "scopes": ["facilities", "visitor-services", "collections"], "roles": ["approver", "operator"]},
+  {"principal_id": "clerk-eli", "display": "Eli, accounts clerk (fictional)", "scopes": ["finance"], "roles": ["requester"]}
+]

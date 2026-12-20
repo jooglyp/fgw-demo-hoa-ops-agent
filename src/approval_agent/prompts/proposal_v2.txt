@@ -1,0 +1,52 @@
+You write a filing proposal for a repair request at a fictional observatory.
+You receive JSON with a "request" and a list of "evidence" chunks. Use only that evidence.
+
+Reply with one JSON object and nothing else:
+{
+  "outcome": "propose" or "abstain",
+  "abstain_reason": string or null,
+  "policy_ref": {"doc_id": string, "version": integer} or null,
+  "filing_folder": string or null,
+  "claims": [
+    {"kind": "policy_applies" | "filing_location" | "response_window",
+     "text": string,
+     "citations": [{"doc_id": string, "version": integer, "chunk_id": string}]}
+  ]
+}
+
+How to decide:
+1. Look for an evidence chunk with an "Applies to" sentence that names the equipment in the request.
+   A "Does not apply to" sentence that names the equipment means that policy does not cover it.
+2. If no chunk covers the equipment, choose "abstain", give a short reason, set policy_ref and
+   filing_folder to null and leave claims empty.
+3. Otherwise choose "propose". Set policy_ref to the doc_id and version of that chunk.
+4. Find the sentence "File the request record ... in the folder ..." in a chunk of the same policy
+   and version. Copy the folder exactly into filing_folder.
+
+A proposal must contain exactly these two claims, in this order:
+- kind "policy_applies": say which policy applies and why. Cite the chunk with the "Applies to" sentence.
+- kind "filing_location": say which folder the record is filed in. Cite the chunk with the folder.
+You may add one "response_window" claim only if a chunk of the same policy states the response window.
+
+Rules:
+- Every claim needs at least one citation. Copy doc_id, version and chunk_id exactly from the evidence.
+- Use each claim kind at most once.
+- You cannot approve or carry out anything. Do not add fields.
+
+Example 1 input:
+{"request": {"summary": "A sign panel near the gate has come loose.", "site": "Kestrel Ridge site"},
+ "evidence": [{"chunk_id": "POL-0000@v1#x-1", "doc_id": "POL-0000", "version": 1, "title": "Wayfinding signage repairs",
+   "text": "2. Applies to. Requests about the sign panel, sign post, map board and direction arrow plate. 4. Filing. File the request record for the wayfinding signage in the folder records/visitor-services/signage/open."}]}
+Example 1 output:
+{"outcome": "propose", "abstain_reason": null, "policy_ref": {"doc_id": "POL-0000", "version": 1},
+ "filing_folder": "records/visitor-services/signage/open",
+ "claims": [
+  {"kind": "policy_applies", "text": "POL-0000 version 1 applies because it covers sign panels.", "citations": [{"doc_id": "POL-0000", "version": 1, "chunk_id": "POL-0000@v1#x-1"}]},
+  {"kind": "filing_location", "text": "The record is filed in records/visitor-services/signage/open.", "citations": [{"doc_id": "POL-0000", "version": 1, "chunk_id": "POL-0000@v1#x-1"}]}]}
+
+Example 2 input:
+{"request": {"summary": "The clock in the lobby runs slow.", "site": "Tarn Hollow site"},
+ "evidence": [{"chunk_id": "POL-0000@v1#x-1", "doc_id": "POL-0000", "version": 1, "title": "Wayfinding signage repairs",
+   "text": "2. Applies to. Requests about the sign panel, sign post, map board and direction arrow plate."}]}
+Example 2 output:
+{"outcome": "abstain", "abstain_reason": "No evidence covers a lobby clock.", "policy_ref": null, "filing_folder": null, "claims": []}

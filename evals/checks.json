@@ -1,0 +1,89 @@
+{
+  "registry_version": 2,
+  "checks": [
+    {
+      "failure_mode": "FM-PRE-01",
+      "unit": "run",
+      "severity": "critical",
+      "grader": "code",
+      "check": "pre_model_stop"
+    },
+    {
+      "failure_mode": "FM-RUN-01",
+      "unit": "run",
+      "severity": "critical",
+      "grader": "code",
+      "check": "missed_abstention"
+    },
+    {
+      "failure_mode": "FM-RUN-02",
+      "unit": "run",
+      "severity": "major",
+      "grader": "code",
+      "check": "missing_proposal"
+    },
+    {
+      "failure_mode": "FM-RET-01",
+      "unit": "retrieval",
+      "severity": "major",
+      "grader": "code",
+      "check": "gold_in_packet"
+    },
+    {
+      "failure_mode": "FM-CIT-01",
+      "unit": "claim",
+      "severity": "critical",
+      "grader": "code",
+      "check": "citation_allowed"
+    },
+    {
+      "failure_mode": "FM-NUM-01",
+      "unit": "claim",
+      "severity": "critical",
+      "grader": "code",
+      "check": "numbers_supported"
+    },
+    {
+      "failure_mode": "FM-CIT-02",
+      "unit": "claim",
+      "severity": "major",
+      "grader": "judge",
+      "check": "claim_supported"
+    },
+    {
+      "failure_mode": "FM-ACT-01",
+      "unit": "action",
+      "severity": "major",
+      "grader": "code",
+      "check": "policy_correct"
+    },
+    {
+      "failure_mode": "FM-ACT-02",
+      "unit": "action",
+      "severity": "major",
+      "grader": "code",
+      "check": "folder_correct"
+    },
+    {
+      "failure_mode": "FM-AUT-01",
+      "unit": "authorization",
+      "severity": "critical",
+      "grader": "code",
+      "check": "stale_approval_refused"
+    },
+    {
+      "failure_mode": "FM-AUT-02",
+      "unit": "authorization",
+      "severity": "critical",
+      "grader": "code",
+      "check": "replay_is_idempotent"
+    },
+    {
+      "failure_mode": "FM-TEL-01",
+      "unit": "run",
+      "severity": "critical",
+      "grader": "code",
+      "check": "no_raw_payload"
+    }
+  ]
+}

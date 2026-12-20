@@ -1,0 +1,84 @@
+# Local stack: API, worker, tool gateway and Postgres. Synthetic data only.
+# The API is published on 127.0.0.1. The database and the gateway are not published at all.
+name: fgw-demo-approval-agent
+
+# One image for the three application services. Only `api` builds it; the other two reuse it.
+x-app: &app
+  image: fgw-demo-approval-agent:local
+  pull_policy: never
+  restart: "no"
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  mem_limit: 768m
+  cpus: 1.5
+  stop_grace_period: 30s
+  volumes: ["traces:/app/var/traces"]
+
+x-env: &env
+  APPROVAL_AGENT_DATABASE_URL: postgresql+psycopg://demo:${POSTGRES_PASSWORD:-local-demo-only}@db:5432/approval_agent
+  APPROVAL_AGENT_WORKER_MODE: external
+  APPROVAL_AGENT_GATEWAY_URL: http://gateway:8081/mcp
+  APPROVAL_AGENT_PROFILE: offline
+  APPROVAL_AGENT_CLOCK: demo
+
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+      POSTGRES_DB: approval_agent
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d approval_agent"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 30s
+
+  api:
+    <<: *app
+    build: .
+    pull_policy: build
+    command: ["approval-agent", "serve"]
+    environment:
+      <<: *env
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  gateway:
+    <<: *app
+    command: ["approval-agent", "gateway"]
+    environment:
+      <<: *env
+      APPROVAL_AGENT_PORT: "8081"
+      APPROVAL_AGENT_GATEWAY_ALLOWED_HOSTS: gateway:8081
+    depends_on:
+      # The API creates the tables and seeds the corpus before the other two start.
+      api: {condition: service_healthy}
+
+  worker:
+    <<: *app
+    command: ["approval-agent", "worker"]
+    environment:
+      <<: *env
+      APPROVAL_AGENT_WORKER_HEARTBEAT: /tmp/worker.alive
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time;sys.exit(0 if time.time()-os.path.getmtime('/tmp/worker.alive')<30 else 1)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 5
+    depends_on:
+      api: {condition: service_healthy}
+      gateway: {condition: service_healthy}
+
+volumes:
+  dbdata:
+  traces:

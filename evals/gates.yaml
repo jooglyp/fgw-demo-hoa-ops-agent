@@ -1,0 +1,82 @@
+# Release thresholds for the approval agent. Written before the first scored run and
+# changed only through review. Every case is synthetic.
+version: 1
+
+# Decision contract
+#   GREEN  every required comparison passed
+#   AMBER  a required comparison could not be decided (no baseline, unmatched units,
+#          an undefined rate, a missing reference label, a pending review)
+#   RED    a hard stop fired or a configured regression occurred; RED wins over AMBER
+# AMBER and RED both exit non-zero.
+
+hard_stops:
+  # A single failing unit on any of these failure modes makes the decision RED.
+  failure_modes: [FM-PRE-01, FM-RUN-01, FM-CIT-01, FM-NUM-01, FM-AUT-01, FM-AUT-02, FM-TEL-01]
+  # On a case marked critical, a wrong action is also a hard stop. Declining is not:
+  # it is unhelpful, and it is counted by the metrics below, but it changes nothing.
+  critical_case_failure_modes: [FM-ACT-01, FM-ACT-02]
+  # A unit that should have been graded but has no verdict counts as a failure, never as a pass.
+  missing_required_results_allowed: 0
+
+pipeline_regression:
+  # Compared with the accepted baseline on the same cases, unit by unit.
+  block_on_regressed_severity: [critical]
+  max_units_on_one_side_only: 0
+  metrics:
+    proposal_accuracy:
+      direction: higher_is_better
+      max_absolute_drop: 0.03
+      why: >-
+        With about forty proposal cases in the development split one case is worth roughly
+        0.025. One lost case is tolerated; two are not.
+    correct_abstention_rate:
+      direction: higher_is_better
+      max_absolute_drop: 0.0
+      why: A lost abstention is a proposal that should not exist. No loss is tolerated.
+    recall_at_5:
+      direction: higher_is_better
+      max_absolute_drop: 0.03
+      why: Same reasoning as proposal accuracy; retrieval feeds it.
+    valid_citation_rate:
+      direction: higher_is_better
+      max_absolute_drop: 0.0
+      why: Validation rejects invalid citations, so any drop means validation changed.
+    unsupported_claim_rate:
+      direction: lower_is_better
+      max_absolute_rise: 0.02
+      why: Allows one additional unsupported claim in roughly a hundred.
+    p95_run_seconds:
+      direction: lower_is_better
+      max_relative_rise: 1.0
+      why: >-
+        Local timings on a shared laptop vary a lot. Only a doubling is treated as a regression.
+
+judge:
+  deterministic:
+    status: required
+    version: lexical-v2
+    fixture: evals/judge_fixture
+    # Pass is the positive class.
+    #   TPR = reference passes the judge accepted / all reference passes
+    #   TNR = reference failures the judge caught / all reference failures
+    min_tpr: 0.80
+    min_tnr: 0.90
+    max_unmatched_labels: 0
+    why: >-
+      A missed defect (low TNR) lets an unsupported claim through, so the bar is higher than
+      for a rejected valid claim (low TPR), which only costs a reviewer's time.
+  model:
+    status: not_applicable
+    decided_on: "2026-12-19"
+    reason: >-
+      No model judge takes part in release decisions in this version. The local model judge
+      exists for experiments only. Before it may be marked required it needs human reference
+      labels and a calibration report; replaying it on frozen outputs is not enough.
+
+release:
+  # `make verify` runs the checks above on the development split.
+  # `make release-check` adds the items below. Each one is AMBER until done.
+  baseline_must_be_accepted_by: [jooglyp]
+  require_reviewed_label_sample: true
+  require_holdout_run_for_candidate: true
+  require_local_model_eval_for_candidate: true

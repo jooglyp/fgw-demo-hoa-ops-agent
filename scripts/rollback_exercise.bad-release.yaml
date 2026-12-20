@@ -1,0 +1,6 @@
+# Used only by scripts/rollback_exercise.py. It stands in for a bad release:
+# the worker is given a tool gateway address where nothing listens.
+services:
+  worker:
+    environment:
+      APPROVAL_AGENT_GATEWAY_URL: http://gateway:9999/mcp

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval agent review (synthetic data)</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5b6675; --line:#d6dbe3; --bg:#f6f7f9; --card:#fff; --ok:#1d6b3a; --bad:#a12b2b; --warn:#8a5a00; --accent:#1f4e8c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  .tag { font-size:12px; padding:2px 8px; border:1px solid var(--warn); color:var(--warn); border-radius:10px; }
+  main { display:grid; grid-template-columns:340px 1fr; gap:16px; padding:16px 20px; }
+  @media (max-width:820px) { main { grid-template-columns:1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:14px; margin-bottom:16px; }
+  h2 { font-size:14px; margin:0 0 10px; text-transform:none; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+  textarea, select, input { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  textarea { min-height:72px; }
+  button { font:inherit; padding:6px 12px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:4px; cursor:pointer; margin:8px 6px 0 0; }
+  button.secondary { background:#fff; color:var(--accent); }
+  button.danger { background:#fff; color:var(--bad); border-color:var(--bad); }
+  button:disabled { opacity:.5; cursor:default; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.run { cursor:pointer; } tr.run:hover { background:#eef2f8; }
+  .status { font-weight:600; }
+  .s-executed { color:var(--ok); } .s-refused,.s-failed,.s-blocked,.s-rejected { color:var(--bad); } .s-awaiting_review,.s-abstained { color:var(--warn); }
+  .claim { border-left:3px solid var(--accent); padding:4px 10px; margin:8px 0; }
+  .cite { font-size:12px; color:var(--accent); cursor:pointer; text-decoration:underline; margin-right:8px; }
+  .evidence { font-size:13px; background:#f1f4f8; border:1px solid var(--line); border-radius:4px; padding:8px; margin:6px 0; display:none; }
+  .evidence.open { display:block; }
+  .diff td:nth-child(2) { color:var(--bad); } .diff td:nth-child(3) { color:var(--ok); }
+  .muted { color:var(--muted); font-size:12px; }
+  code { font-size:12px; word-break:break-all; }
+  .banner { padding:8px 10px; border-radius:4px; margin:8px 0; font-size:13px; }
+  .banner.bad { background:#fbecec; color:var(--bad); } .banner.warn { background:#fdf4e2; color:var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Approval agent review</h1><span class="tag">Synthetic data. Brindlemoor Observatory is fictional.</span>
+  <span style="margin-left:auto"><label for="who" style="display:inline">Acting as</label>
+  <select id="who" style="width:auto"></select></span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>New repair request</h2>
+      <label for="summary">What is wrong</label>
+      <textarea id="summary">The dome rotation drive motor stalls halfway round and the azimuth track is grinding.</textarea>
+      <label for="site">Site</label>
+      <select id="site"><option>Kestrel Ridge site</option><option>Tarn Hollow site</option><option>Lower Brindle visitor centre</option></select>
+      <button id="submit">Submit request</button>
+      <div id="submit-msg" class="muted"></div>
+    </section>
+    <section>
+      <h2>Runs</h2>
+      <table id="runs"><thead><tr><th>Run</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </section>
+  </div>
+  <div id="detail"><section><p class="muted">Submit a request or pick a run.</p></section></div>
+</main>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let current = null;
+const who = () => $("#who").value;
+async function api(path, opts = {}) {
+  const res = await fetch(path, {...opts, headers: {"Content-Type":"application/json", "X-Demo-User": who(), ...(opts.headers||{})}});
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || res.status);
+  return body;
+}
+async function loadIdentities() {
+  const res = await fetch("/api/identities"); const list = await res.json();
+  $("#who").innerHTML = list.map(i => `<option value="${esc(i.principal_id)}">${esc(i.display)}</option>`).join("");
+}
+async function loadRuns() {
+  try {
+    const runs = await api("/api/runs");
+    $("#runs tbody").innerHTML = runs.map(r => `<tr class="run" data-id="${esc(r.run_id)}"><td><code>${esc(r.run_id)}</code></td><td class="status s-${esc(r.status)}">${esc(r.status)}</td></tr>`).join("");
+    document.querySelectorAll("tr.run").forEach(tr => tr.onclick = () => show(tr.dataset.id));
+  } catch (e) { /* user without access sees an empty list */ }
+}
+async function show(id) {
+  current = id;
+  let v; try { v = await api("/api/runs/" + id); } catch (e) { $("#detail").innerHTML = `<section><div class="banner bad">${esc(e.message)}</div></section>`; return; }
+  const p = v.proposal; let html = `<section><h2>Run <code>${esc(v.run_id)}</code></h2>
+    <div>Status: <span class="status s-${esc(v.status)}">${esc(v.status)}</span> ${v.outcome.reason ? "(" + esc(v.outcome.reason) + ")" : ""}</div>
+    <div class="muted">Trace <code>${esc(v.trace_id)}</code> · request <code>${esc(v.request.doc_id)}</code> version ${v.request.current_version}</div>
+    <p>${esc(v.request.summary)}</p>
+    <div class="muted">Filed under: ${esc(v.request.meta.filed_under || "not filed")} · policy: ${esc(v.request.meta.policy_ref || "none")}</div>
+    <button class="secondary" id="edit">Edit request text</button> <button class="secondary" id="fresh">Start fresh review</button></section>`;
+  if (p) {
+    const ev = Object.fromEntries(p.evidence.map(e => [e.chunk_id, e]));
+    html += `<section><h2>Answer with citations</h2>` + p.claims.map((c, i) => `<div class="claim"><div>${esc(c.text)}</div>` +
+      c.citations.map((ct, j) => `<span class="cite" data-t="ev-${i}-${j}">${esc(ct.doc_id)} v${ct.version}</span>`).join("") +
+      c.citations.map((ct, j) => `<div class="evidence" id="ev-${i}-${j}"><b>${esc((ev[ct.chunk_id]||{}).title || "not visible to you")}</b><br>${esc((ev[ct.chunk_id]||{}).text || "")}<div class="muted"><code>${esc(ct.chunk_id)}</code></div></div>`).join("") + `</div>`).join("") +
+      (p.evidence_withheld ? `<div class="muted">${p.evidence_withheld} evidence chunk(s) are outside your scopes and are not shown.</div>` : "") + `</section>`;
+    html += `<section><h2>Proposed change</h2>` + (p.stale ? `<div class="banner bad">The request changed after this proposal was written. It can no longer be approved. Start a fresh review.</div>` : "") +
+      `<table class="diff"><thead><tr><th>Field</th><th>Now</th><th>After approval</th></tr></thead><tbody>` +
+      p.diff.lines.map(l => `<tr><td>${esc(l.field)}</td><td>${esc(l.before ?? "empty")}</td><td>${esc(l.after)}</td></tr>`).join("") + `</tbody></table>
+      <div class="muted">Proposed by ${esc(p.proposer)} against request version ${p.resource.version}. Digest <code>${esc(p.digest.slice(0, 16))}</code></div>` +
+      (v.status === "awaiting_review" ? `<button id="approve">Approve this exact proposal</button><button class="danger" id="reject">Reject</button>` : "") +
+      `<div id="decision-msg" class="muted"></div></section>`;
+    html += `<section><h2>Evidence selection</h2><table><thead><tr><th>Chunk</th><th>Decision</th></tr></thead><tbody>` +
+      p.selection.map(s => `<tr><td><code>${esc(s.chunk_id)}</code></td><td>${esc(s.reason)}</td></tr>`).join("") + `</tbody></table></section>`;
+  }
+  html += `<section><h2>Audit trail</h2><table><thead><tr><th>#</th><th>Event</th><th>Actor</th><th>Detail</th></tr></thead><tbody>` +
+    v.audit.map(a => `<tr><td>${a.seq}</td><td>${esc(a.event)}</td><td>${esc(a.actor)}</td><td><code>${esc(JSON.stringify(a.detail))}</code></td></tr>`).join("") + `</tbody></table></section>`;
+  $("#detail").innerHTML = html;
+  document.querySelectorAll(".cite").forEach(c => c.onclick = () => document.getElementById(c.dataset.t).classList.toggle("open"));
+  const decide = action => async () => { try { await api(`/api/runs/${id}/decision`, {method:"POST", body: JSON.stringify({action, proposal_digest: p.digest})}); $("#decision-msg").textContent = "Decision recorded."; } catch (e) { $("#decision-msg").textContent = "Refused: " + e.message; } setTimeout(refresh, 600); };
+  if ($("#approve")) $("#approve").onclick = decide("approve");
+  if ($("#reject")) $("#reject").onclick = decide("reject");
+  $("#edit").onclick = async () => { const s = prompt("New request text", v.request.summary); if (!s) return; try { await api(`/api/requests/${v.request.doc_id}/edit`, {method:"POST", body: JSON.stringify({summary: s})}); } catch (e) { alert("Refused: " + e.message); } refresh(); };
+  $("#fresh").onclick = async () => { try { const r = await api(`/api/runs/${id}/fresh-review`, {method:"POST"}); current = r.run_id; } catch (e) { alert("Refused: " + e.message); } setTimeout(refresh, 600); };
+}
+async function refresh() { await loadRuns(); if (current) await show(current); }
+$("#submit").onclick = async () => {
+  try { const r = await api("/api/requests", {method:"POST", body: JSON.stringify({summary: $("#summary").value, site: $("#site").value})}); current = r.run_id; $("#submit-msg").textContent = "Submitted."; }
+  catch (e) { $("#submit-msg").textContent = "Refused: " + e.message; }
+  setTimeout(refresh, 800);
+};
+$("#who").onchange = refresh;
+loadIdentities().then(refresh); setInterval(loadRuns, 4000);
+</script>
+</body>
+</html>
