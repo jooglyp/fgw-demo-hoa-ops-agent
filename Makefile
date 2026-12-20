@@ -1,6 +1,8 @@
 # fgw-demo-approval-agent. Every target runs offline on synthetic data unless it says otherwise.
 SHELL := /bin/bash
-.SHELLFLAGS := -euo pipefail -c
+# No -u here: when bash decides to read a system startup file (it does for some remote
+# sessions), an unset PS1 in that file would stop every target.
+.SHELLFLAGS := -eo pipefail -c
 .DEFAULT_GOAL := help
 
 # Keep uv in this repository's own environment even if the shell points it elsewhere.
@@ -24,8 +26,8 @@ REVIEWER ?=
 help: ## list the targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | sort | awk -F'\t' '{printf "  %-16s %s\n", $$1, $$2}'
 
+# --inexact keeps the optional local-model packages once model-bootstrap has installed them.
 install: ## install locked dependencies into .venv
-	@# --inexact keeps the optional local-model packages once model-bootstrap has installed them.
 	$(UV) sync --frozen --inexact
 
 demo: install ## scripted walkthrough: proposal, refusals, approval, replay, stale approval
