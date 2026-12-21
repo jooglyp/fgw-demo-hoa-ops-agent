@@ -65,7 +65,10 @@ def _facts(
     doc: Document, scopes: list[str], store: Store, now: datetime
 ) -> tuple[rules.GrantCheck, Document | None, Document | None, Document | None]:
     """Return the eligibility check and the programme, estimate and fact sheet it used."""
-    _in_force, program = record_in_force(store, str(doc.meta["program_id"]), "grant_program", now)
+    # The version whose window is open now. If none is, the latest version, so that the
+    # decline can say whether its window has closed or has not opened yet.
+    open_now, latest = record_in_force(store, str(doc.meta["program_id"]), "grant_program", now)
+    program = open_now or latest
     estimate, _ = record_in_force(store, str(doc.meta["project_id"]), "project_estimate", now)
     facts, _ = record_in_force(store, FACT_SHEET_ID, "fact_sheet", now)
     found = [d for d in (program, estimate, facts) if d is not None]

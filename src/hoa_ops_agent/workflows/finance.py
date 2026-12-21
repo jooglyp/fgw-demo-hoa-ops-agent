@@ -2,13 +2,14 @@
 
 Code reads the ledger, computes the variance, picks the flag and cites the
 ledger line. The model writes one or two sentences about figures it is given
-and has no field for anything else. A note that contains a number that is not
-on the ledger line, leaves out the budget or the actual amount, or states the
-wrong direction is rejected.
+and has no field for anything else. A note is rejected if it uses a number
+other than the computed figures, leaves out the budget or the actual amount,
+puts a figure in the wrong role or states the wrong direction.
 """
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from .. import rules
@@ -26,7 +27,6 @@ from ..domain import (
 )
 from ..harness import HarnessConfig
 from ..models.base import ModelAdapter
-from ..retrieval.text import tokenize
 from ..store import Store
 from .base import (
     Gathered,
@@ -38,14 +38,86 @@ from .base import (
     record_in_force,
     record_packet,
     ref_text,
-    unsupported_numbers,
 )
 
 SCOPE = "finance"
 RULES_DOC_ID = "FIN-RULES"
-# Words that state a direction. A note may not use the ones that contradict the ledger.
-_OVER = {"over", "above", "overspent", "overspend", "exceeds", "exceeded"}
-_UNDER = {"under", "below", "underspent", "underspend"}
+# Words that state a direction. A note may not use them against the ledger.
+_OVER = {
+    "over",
+    "above",
+    "overspent",
+    "overspend",
+    "exceed",
+    "exceeds",
+    "exceeded",
+    "exceeding",
+    "higher",
+    "more",
+    "greater",
+}
+_UNDER = {"under", "below", "underspent", "underspend", "lower", "less", "fewer"}
+_NEGATION = {"not", "no", "never", "isn't", "wasn't", "neither", "nor"}
+_WORD = re.compile(r"[a-z']+")
+_SIGNED = re.compile(r"(?<!\d)-\s?\d")  # a minus sign in front of a number, not the dash in 2031-02
+_BUDGET_OF = re.compile(r"budget\s+(?:of|was|is|at)\s+(\d+(?:\.\d+)?)")
+_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*(?:percent|%)")
+
+
+def _directions(note: str) -> set[str]:
+    """What a note says about direction: over, under, not_over, not_under."""
+    words = _WORD.findall(note.lower())
+    said: set[str] = set()
+    for at, word in enumerate(words):
+        name = "over" if word in _OVER else "under" if word in _UNDER else None
+        if name:
+            negated = at > 0 and words[at - 1] in _NEGATION
+            said.add(f"not_{name}" if negated else name)
+    return said
+
+
+def note_issues(note: str, period: str, computed: rules.Variance) -> list[tuple[str, str]]:
+    """Check a note against the computed figures. Every check fails closed.
+
+    A figure may appear only in its own role: the amount after "budget of" must be the
+    budget, a number in front of "percent" must be the computed percentage, and no other
+    number of the ledger sentence (a version number, the rule version) may be used at all.
+    """
+    found: list[tuple[str, str]] = []
+    percent = abs(computed.percent)
+    percents = {str(percent)} | ({str(int(percent))} if percent == int(percent) else set())
+    allowed = {
+        str(computed.budget),
+        str(computed.actual),
+        str(abs(computed.variance)),
+        *percents,
+        *numbers_in(period),
+    }
+    stated = numbers_in(note)
+    extra = [n for n in stated if n not in allowed]
+    if extra:
+        found.append(("NUMBER_NOT_IN_EVIDENCE", ",".join(extra)))
+    if _SIGNED.search(note):
+        found.append(("SIGNED_NUMBER", ""))
+    missing = [str(n) for n in (computed.budget, computed.actual) if str(n) not in stated]
+    if missing:
+        found.append(("FIGURES_NOT_STATED", ",".join(missing)))
+    after_budget = _BUDGET_OF.findall(note.lower())
+    if str(computed.budget) not in after_budget or set(after_budget) != {str(computed.budget)}:
+        found.append(("BUDGET_FIGURE_MISPLACED", ",".join(after_budget)))
+    wrong_percent = [p for p in _PERCENT.findall(note.lower()) if p not in percents]
+    if wrong_percent:
+        found.append(("PERCENT_DIFFERS_FROM_COMPUTED", ",".join(wrong_percent)))
+    said = _directions(note)
+    if computed.variance > 0:
+        wrong = said & {"under", "not_over"}
+    elif computed.variance < 0:
+        wrong = said & {"over", "not_under"}
+    else:
+        wrong = said & {"over", "under"}
+    if wrong:
+        found.append(("DIRECTION_DIFFERS_FROM_COMPUTED", ",".join(sorted(wrong))))
+    return found
 
 
 def ledger_id(period: str) -> str:
@@ -150,16 +222,8 @@ def validate(
     if line_text is None:
         issues.add("LEDGER_LINE_NOT_IN_PACKET", chunk_id)
         return issues.result()
-    extra = unsupported_numbers(draft.note, line_text)
-    if extra:
-        issues.add("NUMBER_NOT_IN_EVIDENCE", ",".join(extra))
-    stated = set(numbers_in(draft.note))
-    missing = [str(n) for n in (computed.budget, computed.actual) if str(n) not in stated]
-    if missing:
-        issues.add("FIGURES_NOT_STATED", ",".join(missing))
-    wrong_way = _OVER if computed.variance < 0 else _UNDER if computed.variance > 0 else set()
-    if wrong_way & set(tokenize(draft.note)):
-        issues.add("DIRECTION_DIFFERS_FROM_COMPUTED")
+    for code, detail in note_issues(draft.note, str(doc.meta["period"]), computed):
+        issues.add(code, detail)
     return issues.result()
 
 

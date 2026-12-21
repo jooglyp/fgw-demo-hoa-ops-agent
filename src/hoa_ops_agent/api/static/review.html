@@ -120,13 +120,15 @@ async function show(id) {
   current = id;
   let v; try { v = await api("/api/runs/" + id); } catch (e) { $("#detail").innerHTML = `<section><div class="banner bad">${esc(e.message)}</div></section>`; return; }
   const fields = Object.entries(v.request.meta).filter(([k]) => !["workflow","requester"].includes(k));
-  const p = v.proposal; let html = `<section><h2>Run <code>${esc(v.run_id)}</code> · ${esc(v.workflow)}</h2>
+  const withheld = v.proposal && v.proposal.withheld;
+  const p = withheld ? null : v.proposal; let html = `<section><h2>Run <code>${esc(v.run_id)}</code> · ${esc(v.workflow)}</h2>
     <div>Status: <span class="status s-${esc(v.status)}">${esc(v.status)}</span> ${v.outcome.reason ? "(" + esc(v.outcome.reason) + ")" : ""}</div>
     <div class="muted">Trace <code>${esc(v.trace_id)}</code> · request <code>${esc(v.request.doc_id)}</code> version ${v.request.current_version}</div>
     <p><b>${esc(v.request.title)}</b><br>${esc(v.request.summary)}</p>
     <div class="muted">${fields.map(([k, val]) => `${esc(k)}: ${esc(val ?? "not set")}`).join(" · ")}</div>
     <div class="muted">Action if approved: ${esc(v.action)}. Approval needs the ${esc(v.approver_role)} role.</div>
     <button class="secondary" id="edit">Edit request text</button> <button class="secondary" id="fresh">Start fresh review</button></section>`;
+  if (withheld) html += `<section><div class="banner bad">This proposal cites documents outside your scopes. It is not shown to you, and you cannot decide it.</div></section>`;
   if (p) {
     const ev = Object.fromEntries(p.evidence_items.map(e => [e.chunk_id, e]));
     html += `<section><h2>Answer with citations</h2>` + p.claims.map((c, i) => `<div class="claim"><div>${esc(c.text)}</div>` +

@@ -17,6 +17,9 @@ Status values:
 | One tool registry with MCP, in-process and command-line adapters | `tools.py`, `tests/integration/test_tool_adapters.py` | Tested |
 | Scope enforced from a session token, never from model arguments | `mcp_gateway.py`, ADR 0002 | Tested |
 | Typed output contract with bounded retries | `agents/proposal_writer.py`, `domain.py` | Tested |
+| Four workflows on one graph, one approval record and one executor, through a workflow registry | `workflows/`, `tests/regression/test_desk_workflows.py` | Tested |
+| Work split between code and model: code computes figures, eligibility and routing targets, the model words text or picks a category | `rules.py`, `workflows/finance.py`, `workflows/grants.py`, `workflows/email.py` | Tested. Measured result in `docs/decisions.md` |
+| Declines decided by code with zero model calls | `workflows/*.gather`, failure mode FM-DET-01 | Tested |
 | Separate coverage decision before the writer, with the chosen term checked by code | `agents/proposal_writer.py`, `tests/regression/test_coverage_step.py` | Tested. Used by the local-model profile. Measured result in `docs/decisions.md` |
 | Pre-model eligibility check with zero model calls on a stop | `policy.py`, `tests/regression/test_pre_model_stop.py` | Tested |
 | Limits on steps, calls, tokens, time and assumed spend | `harness.py` | Tested |
@@ -32,7 +35,10 @@ Status values:
 | Comparison of retrieval mode, chunk size and evidence budget | `evalkit/ablation.py`, `evals/reports/retrieval-comparison.md` | Tested, measured on the development split |
 | Evidence packet under a token budget with a reason code for every passage | `retrieval/packet.py`, `tests/regression/test_evidence_rules.py` | Tested |
 | Versioned documents with in-force periods; expired and future versions excluded | `retrieval/packet.py`, `approvals.py` | Tested |
-| Citations checked against the packet and the store | `approvals.validate_draft` | Tested |
+| Citations checked against the packet and the store | `workflows/contractor.py`, `workflows/base.py` | Tested |
+| Records looked up by id for the desk workflows, with the same scope and in-force rules | `workflows/base.py` | Tested |
+| Numbers in generated text must appear in the cited evidence | `workflows/base.unsupported_numbers`, FM-NUM-01 | Tested |
+| Wording in generated text that goes beyond the evidence | Not checked by code. The reviewer reads the text next to the evidence | Known gap, see `docs/decisions.md` |
 | Context digest for the retrieval agent, repeated-call stop | `models/strands_bridge.py` | Tested |
 | Vector database, incremental indexing | Not built. Index is in memory | Design (see scaling notes) |
 
@@ -41,7 +47,10 @@ Status values:
 | Topic | Where | Status |
 | --- | --- | --- |
 | Decision bound to reviewer, action, request version, proposal digest and expiry | `approvals.record_decision`, ADR 0001 | Tested |
-| Executor rechecks state and refuses outdated approvals | `approvals.execute`, `tests/regression/test_stale_approval.py` | Tested |
+| Reviewer role per workflow (manager, treasurer, board) and reviewer scope over every cited document | `approvals.record_decision` | Tested |
+| Executor writes only the fields a workflow declares | `approvals.execute` | Tested |
+| Runs readable only by the requester, an eligible reviewer or an operator | `service.can_view` | Tested |
+| Executor rechecks state and refuses outdated approvals, including a corrected ledger, a closed grant window and new routing rules | `approvals.execute`, `tests/regression/test_stale_approval.py`, `tests/regression/test_desk_workflows.py` | Tested |
 | Effect applied once under concurrency and replay | `store.apply_effect`, `tests/regression/test_duplicate_execution.py` | Tested |
 | Review screen with evidence, exclusions and a diff | `api/static/review.html` | Tested through the API; the page itself has no browser tests |
 | Sign-in and role assignment from a directory | Not built. Header-based demo identity | Design |
@@ -52,6 +61,7 @@ Status values:
 | --- | --- | --- |
 | Failure-mode registry that generates the rubric and the checks | `evals/failure_modes.yaml`, `evalkit/registry.py` | Tested |
 | Seeded synthetic cases with development, held-out and few-shot splits by group | `synth/`, `evals/golden/` | Tested |
+| Full evaluation for one workflow, a smaller scored set for the other three, reported per workflow | `evalkit/runner.py`, `evalkit/report.py` | Tested |
 | Unit-level comparison with an accepted baseline; GREEN, AMBER, RED | `evalkit/compare.py`, ADR 0003 | Tested |
 | Judge scored against reference labels with intervals | `evalkit/judges.py`, `evals/judge_fixture/` | Tested. Labels are authored references, not independent human labels |
 | Offline review view that withholds the judge's verdict until a person has labelled | `evalkit/review_app.py` | Tested |

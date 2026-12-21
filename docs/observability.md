@@ -30,36 +30,38 @@ Spans are written to JSON Lines files under `var/traces`, one file per process. 
 Printed by `make demo` on 2026-12-20, on one laptop. The scripted stand-in replaces the model, so the `model.call` durations are not model latency. This is the run from step 6 of the demo: a reviewer approves a proposal after the policy it cites was replaced, and the executor refuses.
 
 ```text
-trace e88c484bcae64ec084b0787253f1ab86
-  - run.submit 0.685 ms
-    - run.process 192.379 ms job.attempt=1 job.kind=start
-      - node.eligibility 19.425 ms run.status=running
-      - node.retrieve 70.464 ms
-        - model.call 0.047 ms model.role=retrieval tokens.input=124 tokens.output=19 tool_calls.requested=1
-        - mcp.tool.search_documents 1.064 ms hits.count=8
-        - model.call 0.027 ms model.role=retrieval tokens.input=577 tokens.output=1 tool_calls.requested=0
-      - node.assemble 19.447 ms
-      - node.write 21.801 ms
-        - model.call 0.082 ms model.role=proposal tokens.input=1128 tokens.output=182
-      - node.validate 28.995 ms run.status=awaiting_review
-    - approval.decide 1.349 ms decision.action=approve
-    - run.process 57.132 ms job.attempt=1 job.kind=resume
-      - node.execute 36.252 ms run.reason=EVIDENCE_CHANGED run.status=refused
-        - executor.execute 35.418 ms ERROR error.code=EVIDENCE_CHANGED
+trace e28bd3523742a310f40ee2694b34870b
+  - run.submit [demo] 15.512 ms UNSET
+    - run.process [demo] 323.376 ms UNSET job.attempt=1 job.kind=start
+      - node.eligibility [demo] 48.162 ms UNSET run.status=running
+      - node.retrieve [demo] 84.327 ms UNSET
+        - model.call [demo] 0.08 ms UNSET model.id=scripted-double/1 model.role=retrieval tokens.input=128 tokens.output=22 tool_calls.requested=1
+        - mcp.tool.search_documents [demo] 1.679 ms UNSET hits.count=14 tool.name=search_documents
+        - model.call [demo] 0.026 ms UNSET model.id=scripted-double/1 model.role=retrieval tokens.input=728 tokens.output=1 tool_calls.requested=0
+      - node.assemble [demo] 27.038 ms UNSET
+      - node.write [demo] 35.315 ms UNSET
+        - model.call [demo] 0.108 ms UNSET model.id=scripted-double/1 model.role=proposal tokens.input=1473 tokens.output=191 tool_calls.requested=0
+      - node.validate [demo] 47.95 ms UNSET run.status=awaiting_review
+    - approval.decide [demo] 10.672 ms UNSET decision.action=approve
+    - run.process [demo] 106.282 ms UNSET job.attempt=1 job.kind=resume
+      - node.execute [demo] 49.426 ms UNSET run.reason=EVIDENCE_CHANGED run.status=refused
+        - executor.execute [demo] 45.976 ms ERROR error.code=EVIDENCE_CHANGED
 ```
 
-The audit trail of the same run:
+The name in square brackets is the process that wrote the span. The demo runs everything in one process; under `docker compose` the same trace has spans from `api`, `worker` and `gateway`. `UNSET` and `ERROR` are the span status.
+
+The audit trail of the same run, with long values cut:
 
 ```text
-request.submitted      owner-ana             {"request": {"doc_id": "REQ-87AE...", "version": 1}, "scopes": ["facilities"]}
-eligibility.checked    policy               {"allowed": true, "codes": []}
-retrieval.completed    retrieval_specialist {"chunk_ids": ["POL-7414@v1#w60o15-1", "POL-7414@v2#w60o15-1", ...]}
-packet.assembled       supervisor           {"budget_tokens": 700, "packet_id": "pkt_a754...", "selection": [...]}
-proposal.drafted       proposal_writer      {"attempts": 1, "outcome": "propose"}
+request.submitted      owner-ana            {"request": {"doc_id": "REQ-409B...", "version": 1}, "scopes": ["common-areas"], "workflow": "contractor_support"}
+eligibility.checked    policy               {"allowed": true, "codes": [], "workflow": "contractor_support"}
+retrieval.completed    retrieval_specialist {"chunk_ids": ["POL-3073@v1#w60o15-1", "POL-3073@v1#w60o15-2", ...]}
+packet.assembled       supervisor           {"budget_tokens": 700, "packet_id": "pkt_4423...", "selection": [...]}
+proposal.drafted       proposal_writer      {"attempts": 1, "outcome": "propose", "workflow": "contractor_support"}
 proposal.validated     validator            {"issues": [], "ok": true}
-review.requested       supervisor           {"proposal_digest": "d88f9643...", "proposal_id": "prop_d..."}
-decision.recorded      manager-cy           {"action": "approve", "approval_id": "appr_cd93...", "expires_at": "2031-03-14T09:15:01Z"}
-execution.refused      executor             {"approval_id": "appr_cd93...", "code": "EVIDENCE_CHANGED"}
+review.requested       supervisor           {"proposal_digest": "62aa39c5...", "proposal_id": "prop_f9f4...", "resource": {"doc_id": "REQ-409B...", "version": 1}}
+decision.recorded      manager-cy           {"action": "approve", "approval_id": "appr_b841...", "expires_at": "2031-03-14T09:15:02Z", ...}
+execution.refused      executor             {"approval_id": "appr_b841...", "code": "EVIDENCE_CHANGED"}
 run.finished           supervisor           {"reason": "EVIDENCE_CHANGED", "status": "refused"}
 ```
 

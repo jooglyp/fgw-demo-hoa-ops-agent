@@ -7,15 +7,16 @@ What this repository contains, where each part came from and under which licence
 | Item | Location | Origin |
 | --- | --- | --- |
 | Source code | `src/`, `scripts/`, `tests/` | Written for this repository |
-| Prompts | `src/hoa_ops_agent/prompts/` | Written for this repository. The few-shot examples use an invented signage policy |
-| Synthetic corpus, cases, reference answers | `fixtures/`, `evals/golden/` | Output of the seeded generator in `src/hoa_ops_agent/synth`. See `fixtures/SCHEMA.md` |
+| Prompts | `src/hoa_ops_agent/prompts/` | Written for this repository. The few-shot examples use an invented signage policy, budget line, grant programme and two invented emails that are in no scored case |
+| Synthetic corpus, records, cases, reference answers | `fixtures/`, `evals/golden/` | Output of the seeded generator in `src/hoa_ops_agent/synth`. Policies and repair requests come from templates and word lists. Ledgers, grant programmes, project estimates, routing rules and emails are short tables written by hand for this repository. See `fixtures/SCHEMA.md` |
+| Rules: variance thresholds, grant match and award arithmetic, routing table | `src/hoa_ops_agent/rules.py`, `synth/desk.py` | Invented for this repository. The thresholds (5 and 15 percent) and the grant terms are round numbers chosen for the demo |
 | Judge fixture and its labels | `evals/judge_fixture/` | Hand-written for this repository. Label provenance: `authored_reference` |
 | Comparison fixtures | `evals/fixtures/pipeline_pairs/` | Hand-built summaries for the comparison tests |
 | Failure-mode registry, thresholds | `evals/failure_modes.yaml`, `evals/gates.yaml` | Written for this repository |
 | Diagrams | `docs/architecture/` | Mermaid source written for this repository |
 | Terraform example | `infra/aws/` | Written for this repository |
 
-No file was copied from another project. No real document, name, address, organisation or dataset was used to build the fixtures.
+No file was copied from another project. No real document, name, address, organisation, budget, grant programme, email or dataset was used to build the fixtures. The association, its sites, the funder and the contractors do not exist. Email addresses use `example.org`.
 
 ## Third-party files in the repository
 

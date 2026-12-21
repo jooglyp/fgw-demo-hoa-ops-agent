@@ -237,6 +237,10 @@ class AgentService:
 
     def edit_request(self, doc_id: str, summary: str, actor: Principal) -> Document:
         RepairRequest(summary=summary, site="unchanged")  # same length rules as a new request
+        # Only the requester writes request text. If a reviewer or an operator could, they
+        # could edit a request and then approve the proposal made from their own words.
+        if self.store.get_document(doc_id).meta.get("requester") != actor.principal_id:
+            raise AccessDenied(code="ONLY_THE_REQUESTER_MAY_EDIT")
         return approvals.edit_request(self.store, self.clock, doc_id, summary, actor.principal_id)
 
     def supersede_policy(self, doc_id: str, actor: Principal) -> Document:
@@ -347,30 +351,38 @@ class AgentService:
             return False
         try:
             self.process(job)
-        except TransientFailure as exc:
+        except (InvalidRequest, NotFound) as exc:
+            self.store.finish_job(job["job_id"], "failed", exc.code)
+            self.store.update_run(
+                job["run_id"], RunStatus.FAILED, self.clock.now(), {"reason": exc.code}
+            )
+            return True
+        except Exception as exc:
+            # A failure nobody planned for is retried like a transient one and has the same
+            # cap, so a job can never be leased again and again without end. Only the class
+            # name is kept: an error message can quote a prompt.
+            code = (
+                exc.code
+                if isinstance(exc, TransientFailure)
+                else f"UNEXPECTED_ERROR:{type(exc).__name__}"
+            )
             if job["attempts"] >= MAX_JOB_ATTEMPTS:
-                self.store.finish_job(job["job_id"], "failed", exc.code)
+                self.store.finish_job(job["job_id"], "failed", code)
                 self.store.update_run(
                     job["run_id"],
                     RunStatus.FAILED,
                     self.clock.now(),
-                    {"reason": f"RETRIES_EXHAUSTED:{exc.code}"},
+                    {"reason": f"RETRIES_EXHAUSTED:{code}"},
                 )
                 self.store.audit(
                     "run.failed",
                     actor=worker_id,
                     now=self.clock.now(),
                     run_id=job["run_id"],
-                    detail={"code": exc.code, "attempts": job["attempts"]},
+                    detail={"code": code, "attempts": job["attempts"]},
                 )
             else:
-                self.store.requeue_job(job["job_id"], exc.code)
-            return True
-        except (InvalidRequest, NotFound) as exc:
-            self.store.finish_job(job["job_id"], "failed", exc.code)
-            self.store.update_run(
-                job["run_id"], RunStatus.FAILED, self.clock.now(), {"reason": exc.code}
-            )
+                self.store.requeue_job(job["job_id"], code)
             return True
         self.store.finish_job(job["job_id"], "done")
         return True
@@ -448,6 +460,16 @@ class AgentService:
             proposal, packet_json = found
             packet = EvidencePacket.model_validate_json(packet_json)
             visible = [i for i in packet.items if i.scope in viewer.scopes]
+            own = viewer.principal_id == run["principal"]["principal_id"]
+            if not (own or "operator" in viewer.roles) and any(
+                self.store.get_document(ref.doc_id, ref.version).scope not in viewer.scopes
+                for ref in proposal.evidence
+            ):
+                # The claims and the proposed values restate the cited documents. A reviewer
+                # who may not read those documents may not read the restatement either, and
+                # could not approve the proposal in any case.
+                out["proposal"] = {"withheld": True, "reason": "REVIEWER_SCOPE_REQUIRED"}
+                return out
             out["proposal"] = {
                 **proposal.model_dump(mode="json"),
                 "digest": proposal.digest(),

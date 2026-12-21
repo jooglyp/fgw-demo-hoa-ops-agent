@@ -16,8 +16,12 @@ from tests.conftest import CY, DEE
 pytestmark = pytest.mark.regression
 
 
-class Crash(RuntimeError):
-    pass
+class Crash(BaseException):
+    """Stands in for the process being killed.
+
+    It is not an ``Exception`` on purpose: the worker catches every ``Exception`` and
+    counts the attempt, and a killed process gets no chance to do that.
+    """
 
 
 def _crash_once_at(point: str) -> Any:

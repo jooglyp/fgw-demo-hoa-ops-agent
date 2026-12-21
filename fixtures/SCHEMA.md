@@ -53,7 +53,7 @@ Things placed in the records on purpose:
 
 - `LEDGER-2031-01` has a correction. Version 1 stopped being in force when version 2 was posted, and two lines differ between them.
 - One ledger line has a budget of zero. It has no percentage, and the workflow must decline it.
-- The validity period of a grant programme is its application window. One programme has closed and one has not opened yet.
+- The validity period of a grant programme is its application window. The body names the last day and says "inclusive"; `valid_to` is midnight at the start of the following day, and a version stops being in force at `valid_to`. One programme has closed and one has not opened yet.
 - One project needs more match money than the association has set aside.
 
 ## `fixtures/identities.json`

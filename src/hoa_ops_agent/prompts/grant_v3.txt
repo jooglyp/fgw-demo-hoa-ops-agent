@@ -32,7 +32,7 @@ Example input:
   {"chunk_id": "FACTS-ASSOC@v1#facts", "doc_id": "FACTS-ASSOC", "version": 1, "title": "Association fact sheet",
    "text": "The association has 212 homes on three sites."},
   {"chunk_id": "GRANT-WAYFINDING@v1#computed", "doc_id": "GRANT-WAYFINDING", "version": 1, "title": "Neighbourhood Wayfinding Grant",
-   "text": "Computed by rule grants/1 for programme GRANT-WAYFINDING version 1 and project PROJ-SIGN: project cost 1000 credits, required match 200 credits, requested amount 800 credits. The need statement may be at most 80 words."}]}
+   "text": "Computed by rule grants/1 for programme GRANT-WAYFINDING version 1 and project PROJ-SIGN: project cost 1000 credits, requested amount 800 credits, the association pays the remaining 200 credits from its own funds. The need statement may be at most 80 words."}]}
 Example output:
 {"outcome": "propose", "abstain_reason": null, "requested_amount": 800,
  "sentences": [

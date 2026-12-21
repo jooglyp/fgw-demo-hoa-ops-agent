@@ -8,11 +8,11 @@ A run ends in one of these states. Only two of them are failures.
 
 | Status | Meaning | Is it a failure |
 | --- | --- | --- |
-| `executed` | Approved and filed | No |
+| `executed` | Approved and applied | No |
 | `rejected` | Reviewer said no | No |
 | `blocked` | Pre-model check stopped the request | No, unless the share of blocked requests jumps |
-| `abstained` | No policy covered the request | No, unless the share jumps |
-| `refused` | Executor refused an outdated or invalid approval | Working as intended; a jump means requests or policies are changing during review |
+| `abstained` | No policy covered the request, a budget line or grant project could not be proposed, or an email fitted no category | No, unless the share jumps. The reason code says which rule or step declined |
+| `refused` | Executor refused an outdated or invalid approval | Working as intended; a jump means requests, policies or records such as ledgers are changing during review |
 | `failed` | Output contract, validation, budget or retry failure | Yes |
 | stuck in `queued` or `running` | No worker is taking jobs | Yes |
 
@@ -37,8 +37,9 @@ curl -s -H "X-Demo-User: board-dee" http://127.0.0.1:8080/api/runs \
 | --- | --- | --- |
 | `RETRIES_EXHAUSTED:GATEWAY_UNREACHABLE` | Tool gateway is down or its address is wrong | Gateway health, `HOA_OPS_AGENT_GATEWAY_URL`, allowed hosts setting |
 | `RETRIES_EXHAUSTED:RETRIEVAL_AGENT_ERROR` | Error inside the retrieval agent loop | Worker log for the error class; model endpoint health |
+| `RETRIES_EXHAUSTED:UNEXPECTED_ERROR:<class>` | A defect: an exception no code path expected, three times in a row | The class name in the code, the `run.failed` audit event, the worker log. The message is not stored because it can quote a prompt |
 | `MALFORMED_OUTPUT_NOT_JSON`, `MALFORMED_OUTPUT_SCHEMA_MISMATCH` | The model stopped following the output contract | Was the model or the prompt changed? Compare the harness manifest of a failing run with a good run |
-| `VALIDATION_FAILED:<code>` | Draft was well formed and not supported by the evidence | Which code dominates. `MISSING_REQUIRED_CLAIM` and `CITATION_NOT_IN_PACKET` point at the prompt or the model; `POLICY_NOT_IN_FORCE` points at the corpus |
+| `VALIDATION_FAILED:<code>` | Draft was well formed and not supported by the evidence | Which code dominates, and in which workflow (`/api/runs` lists the workflow of each run). `MISSING_REQUIRED_CLAIM`, `CITATION_NOT_IN_PACKET`, `NUMBER_NOT_IN_EVIDENCE` and `AMOUNT_DIFFERS_FROM_COMPUTED` point at the prompt or the model; `POLICY_NOT_IN_FORCE` points at the corpus |
 | `BUDGET_TOKENS`, `BUDGET_CONTEXT_WINDOW` | Prompts grew | Evidence budget, chunk size, number of retrieval turns |
 | `BUDGET_TIME` | Model is slow | `model.call` latency in the trace summary |
 | `BUDGET_MODEL_CALLS`, `BUDGET_TOOL_CALLS` | Model is looping | Tool call count per run in the trace summary |

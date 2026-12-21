@@ -23,10 +23,12 @@ from .base import ModelTurn, ToolCall
 _QUEUE = re.compile(r"to the contractor queue (work-orders/[A-Za-z0-9_\-/]+)")
 _LINE = re.compile(
     r"period (\S+), budget line (\S+): budget (\d+) credits, actual (\d+) credits, "
-    r"difference \d+ credits, ([\d.]+) percent (over|under) budget\. "
+    r"difference \d+ credits, ([\d.]+) percent(?: (over|under) budget|, on budget)\. "
     r"Flag computed by rule \S+: (\w+)\."
 )
-_GRANT = re.compile(r"required match (\d+) credits, requested amount (\d+) credits")
+_GRANT = re.compile(
+    r"requested amount (\d+) credits, the association pays the remaining (\d+) credits"
+)
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _HOURS = re.compile(r"within (\d+) hours")
 _APPLIES = re.compile(r"Applies to\. Requests about ([^.]*)\.")
@@ -243,12 +245,20 @@ class ScriptedModel:
         period, line, budget, actual, percent, direction, _flag = match.groups()
         if "wrong_direction" in self.faults:
             direction = "under" if direction == "over" else "over"
+        where = f"{percent} percent {direction} budget" if direction else "on budget"
         note = (
-            f"The {line} line for {period} is {percent} percent {direction} budget: "
+            f"The {line} line for {period} is {where}: "
             f"{actual} credits spent against a budget of {budget} credits."
         )
         if "omits_figures" in self.faults:
-            note = f"The {line} line for {period} is {percent} percent {direction} budget."
+            note = f"The {line} line for {period} is {where}."
+        if "swapped_figures" in self.faults:
+            note = (
+                f"The {line} line for {period} is {where}: "
+                f"{budget} credits spent against a budget of {actual} credits."
+            )
+        if "wrong_percent" in self.faults:
+            note = note.replace(f"{percent} percent", "1 percent")
         if "invented_number" in self.faults:
             note += " That is 999 credits more than in the same month last year."
         return {"note": note}
@@ -273,7 +283,7 @@ class ScriptedModel:
                 "requested_amount": None,
                 "sentences": [],
             }
-        match_amount, requested = amounts.groups()
+        requested, own_funds = amounts.groups()
         sentences = [
             {
                 "text": sentence_starting(estimate, "The project") or estimate["title"] + ".",
@@ -285,7 +295,7 @@ class ScriptedModel:
             },
             {
                 "text": f"The association requests {requested} credits and will pay "
-                f"{match_amount} credits from its own funds.",
+                f"{own_funds} credits from its own funds.",
                 "citations": self._cite(computed),
             },
         ]

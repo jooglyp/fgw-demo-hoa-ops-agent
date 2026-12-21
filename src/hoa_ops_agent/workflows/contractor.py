@@ -7,6 +7,7 @@ and the writer proposes the contractor queue the policy names.
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from ..domain import (
@@ -24,6 +25,7 @@ from ..store import Store
 from .base import Issues, Parts, RequestParts, WorkflowSpec
 
 QUEUE_ROOT = "work-orders/"
+_QUEUE = re.compile(r"work-orders/[A-Za-z0-9_\-/]+")
 REQUIRED_CLAIMS = ("policy_applies", "contractor_queue")
 APPLIES_HEADING = "Applies to. Requests about"
 SCOPES = frozenset({"common-areas", "amenities", "reserve-projects"})
@@ -36,6 +38,11 @@ def make_request(request: RepairRequest, principal: Principal) -> RequestParts:
         scope=principal.scopes[0] if principal.scopes else "none",
         meta={"site": request.site, "work_order_queue": None, "policy_ref": None},
     )
+
+
+def queues_named(text: str) -> set[str]:
+    """Contractor queues written out in a piece of policy text, each as a whole path."""
+    return set(_QUEUE.findall(text))
 
 
 def as_input(doc: Document) -> RepairRequest:
@@ -56,6 +63,7 @@ def validate_draft(
         return issues.result()
 
     by_chunk = {i.chunk_id: i for i in packet.items}
+    ref = draft.policy_ref
     kinds = [c.kind for c in draft.claims]
     if len(kinds) != len(set(kinds)):
         issues.add("DUPLICATE_CLAIM_KIND")
@@ -71,8 +79,12 @@ def validate_draft(
             item = by_chunk.get(cit.chunk_id)
             if item is None or item.doc_id != cit.doc_id or item.version != cit.version:
                 issues.add("CITATION_NOT_IN_PACKET", cit.chunk_id)
+            elif (cit.doc_id, cit.version) != (ref.doc_id, ref.version):
+                # The proposal rests on one policy version. That version is what the reviewer's
+                # scope is checked against and what the executor rechecks, so no claim may
+                # lean on another document.
+                issues.add("CITATION_OUTSIDE_PROPOSED_POLICY", cit.chunk_id)
 
-    ref = draft.policy_ref
     policy_items = [i for i in packet.items if i.doc_id == ref.doc_id and i.version == ref.version]
     if not policy_items:
         issues.add("POLICY_NOT_IN_PACKET", f"{ref.doc_id}@v{ref.version}")
@@ -102,11 +114,14 @@ def validate_draft(
     queue = draft.work_order_queue
     if not queue.startswith(QUEUE_ROOT) or ".." in queue or " " in queue:
         issues.add("QUEUE_NOT_ALLOWED")
-    if not any(queue in i.text for i in policy_items):
+    # The whole path must be written in the policy. A prefix of a real queue is not a queue.
+    if not any(queue in queues_named(i.text) for i in policy_items):
         issues.add("QUEUE_NOT_IN_EVIDENCE")
     queue_claim = next((c for c in draft.claims if c.kind == "contractor_queue"), None)
     if queue_claim is not None and not any(
-        queue in by_chunk[c.chunk_id].text for c in queue_claim.citations if c.chunk_id in by_chunk
+        queue in queues_named(by_chunk[c.chunk_id].text)
+        for c in queue_claim.citations
+        if c.chunk_id in by_chunk
     ):
         issues.add("QUEUE_CLAIM_NOT_SUPPORTED")
     return issues.result()
@@ -157,7 +172,8 @@ SPEC = WorkflowSpec(
     change_fields=("work_order_queue", "policy_ref"),
     input_model=RepairRequest,
     make_request=make_request,
-    screened_text=lambda doc: doc.body,
+    # The site name reaches the model too, so it is screened with the summary.
+    screened_text=lambda doc: f"{doc.meta.get('site', '')}\n{doc.body}",
     gather=None,
     write=None,
     draft_model=ProposalDraft,

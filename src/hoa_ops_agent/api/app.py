@@ -192,9 +192,6 @@ def create_app(
 
     @app.post("/api/requests/{doc_id}/edit")
     def edit(doc_id: str, body: EditBody, who: Principal = Depends(principal)) -> dict[str, Any]:
-        doc = service.store.get_document(doc_id)
-        if doc.meta.get("requester") != who.principal_id and "operator" not in who.roles:
-            raise AccessDenied(code="NOT_ALLOWED")
         updated = service.edit_request(doc_id, body.summary, who)
         return {"doc_id": updated.doc_id, "version": updated.version}
 

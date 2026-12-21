@@ -63,8 +63,8 @@ class HarnessConfig:
     # "select_then_write": a coverage decision first, then the writer sees the chosen policy only.
     writer_mode: str = "single"
     select_prompt: str = "select_v1"
-    finance_prompt: str = "finance_v2"
-    grant_prompt: str = "grant_v2"
+    finance_prompt: str = "finance_v3"
+    grant_prompt: str = "grant_v3"
     email_prompt: str = "email_v3"
 
     def manifest(self, model_id: str, embedder: str, reranker: str) -> dict[str, Any]:

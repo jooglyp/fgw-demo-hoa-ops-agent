@@ -206,7 +206,22 @@ def test_the_largest_award_caps_the_requested_amount(env: Env) -> None:
     _run_id, view = env.desk(
         GrantSectionRequest(program_id="GRANT-COMMONS", project_id="PROJ-RAMP")
     )
-    assert view["proposal"]["changes"]["requested_amount"] == "2000"  # 2600 less 260 is 2340
+    proposal = view["proposal"]
+    assert proposal["changes"]["requested_amount"] == "2000"  # 2600 less 260 is 2340
+    # The association then pays 600, not the 260 the programme requires as a minimum.
+    assert "pay 600 credits from its own funds" in proposal["changes"]["grant_section"]
+
+
+def test_own_funds_are_the_cost_less_the_award_and_must_be_available() -> None:
+    docs = {d.doc_id: d for d in build_records()}
+    now = docs["GRANT-COMMONS"].valid_from
+    facts = docs["FACTS-ASSOC"]
+    capped = rules.grant_check(docs["GRANT-COMMONS"], docs["PROJ-RAMP"], facts, now)
+    assert (capped.match_required, capped.requested, capped.own_funds) == (260, 2000, 600)
+    # The required match alone would be affordable. The share left by the award cap is not.
+    short = facts.model_copy(update={"meta": {**facts.meta, "match_funds_available": 500}})
+    declined = rules.grant_check(docs["GRANT-COMMONS"], docs["PROJ-RAMP"], short, now)
+    assert not declined.eligible and declined.code == "MATCH_NOT_AVAILABLE"
 
 
 @pytest.mark.parametrize(

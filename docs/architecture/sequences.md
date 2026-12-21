@@ -109,7 +109,7 @@ sequenceDiagram
   participant Store
   W1->>Store: begin, insert effect (key = proposal digest)
   W2->>Store: begin, insert effect with the same key
-  Store-->>W1: committed, request filed
+  Store-->>W1: committed, change applied
   Store-->>W2: unique key violation
   W2->>Store: read the existing effect, report duplicate
 ```

@@ -518,7 +518,9 @@ def build_records() -> list[Document]:
         )
     )
     for doc_id, title, opens, closes, eligible, max_award, match, words in desk.GRANT_PROGRAMS:
-        valid_from, valid_to = _dt(*opens), _dt(*closes)
+        # The closing date is the last day on which an application is accepted.
+        valid_from, last_day = _dt(*opens), _dt(*closes)
+        valid_to = last_day + timedelta(days=1)
         types = " and ".join(eligible)
         out.append(
             Document(
@@ -529,8 +531,8 @@ def build_records() -> list[Document]:
                 title=title,
                 body=(
                     f"{title}. Programme {doc_id}, offered by the {desk.FUNDER}, a fictional funder. "
-                    f"Applications are accepted from {valid_from.date().isoformat()} until "
-                    f"{valid_to.date().isoformat()}. Eligible project types: {types}. "
+                    f"Applications are accepted from {valid_from.date().isoformat()} to "
+                    f"{last_day.date().isoformat()} inclusive. Eligible project types: {types}. "
                     f"The largest award is {max_award} credits. The applicant must pay at least "
                     f"{match} percent of the project cost from its own funds. "
                     f"The need statement may be at most {words} words."

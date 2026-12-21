@@ -96,7 +96,7 @@
     "evals/golden/answers.jsonl": "8b68f42750c7857322564722e9f75e89f39984d3b7614f32e4aabab141ab56f8",
     "evals/golden/cases.jsonl": "10b68f636a5eb5fb204ad5cebe9465989c894671de063645a2c0f340c5c12b26",
     "fixtures/corpus.jsonl": "db82a758a94af2e214e0c4147a24a1847d486c9ea7f7554417840ae4680f7f8c",
-    "fixtures/records.jsonl": "559cc2125948dfd85b4c3bc655a51919aff36cbbb29c85c37429bc392febfc34"
+    "fixtures/records.jsonl": "eef5f415e32ad6a0db19db04b28611bf58e0faf7cf79dbb41592b89f8338a225"
   },
   "splits": {
     "dev": [

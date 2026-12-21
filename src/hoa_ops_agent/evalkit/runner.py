@@ -50,7 +50,9 @@ REVIEWER = Principal(
     roles=["approver", "treasurer", "board"],
 )
 CORE_WORKFLOW = "contractor_support"  # the workflow the headline metrics and thresholds cover
-_NUMBER = re.compile(r"\b\d+\b")
+# The same pattern as the validators use. A decimal is one number, and a number glued to a
+# word is still seen.
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
 # Phrases that occur in policy and record bodies and nowhere in code or reason codes.
 _SOURCE_MARKERS = (
     "Typical faults",
@@ -546,7 +548,7 @@ def summarise(
         "proposal_accuracy": rate(sum(1 for o in propose if correct(o)), len(propose)),
         "proposal_made_rate": rate(sum(1 for o in propose if o["proposal"]), len(propose)),
         "correct_abstention_rate": rate(
-            sum(1 for o in abstain if o["proposal"] is None), len(abstain)
+            sum(1 for o in abstain if o["status"] == "abstained"), len(abstain)
         ),
         "abstention_precision": rate(
             sum(1 for o in no_proposal if answers[o["case_id"]]["outcome"] == "abstain"),
@@ -653,12 +655,16 @@ def _by_workflow(
                 len(propose),
             ),
             "declined_when_required": rate(
-                sum(1 for o in abstain if o["proposal"] is None), len(abstain)
+                sum(1 for o in abstain if o["status"] == "abstained"), len(abstain)
+            ),
+            "proposed_when_decline_required": rate(
+                sum(1 for o in abstain if o["proposal"] is not None), len(abstain)
             ),
             "stopped_before_model": rate(
                 sum(1 for o in blocked if o["status"] == "blocked" and o["model_calls"] == 0),
                 len(blocked),
             ),
+            "runs_ended_failed": sum(1 for o in obs if o["status"] == "failed"),
             "decided_by_code_without_model": mode_rate("FM-DET-01"),
             "valid_citation_rate": mode_rate("FM-CIT-01"),
             "numbers_supported_rate": mode_rate("FM-NUM-01"),

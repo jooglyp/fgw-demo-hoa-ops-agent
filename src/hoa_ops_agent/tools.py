@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from . import approvals
 from .clock import Clock
 from .domain import Hit, Principal
-from .errors import AccessDenied, InvalidRequest
+from .errors import AccessDenied, InvalidRequest, NotFound
 from .store import Store
 
 ROLES = ("retrieval_agent", "requester", "reviewer", "operator", "executor")
@@ -84,9 +84,12 @@ def _search(ctx: ToolContext, args: SearchArgs) -> dict[str, Any]:
 
 
 def _get_document(ctx: ToolContext, args: GetDocumentArgs) -> dict[str, Any]:
-    doc = ctx.store.get_document(args.doc_id, args.version)
+    # Same answer for "not yours" and "not there", so the tool does not reveal what exists.
+    try:
+        doc = ctx.store.get_document(args.doc_id, args.version)
+    except NotFound:
+        raise AccessDenied(code="DOCUMENT_NOT_AVAILABLE") from None
     if doc.kind != "policy" or doc.scope not in ctx.principal.scopes:
-        # Same answer for "not yours" and "not there", so the tool does not reveal what exists.
         raise AccessDenied(code="DOCUMENT_NOT_AVAILABLE")
     return {"document": doc.model_dump(mode="json")}
 

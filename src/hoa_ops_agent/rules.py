@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import datetime
+from fractions import Fraction
 
 from .domain import Document
 from .retrieval.packet import in_force
@@ -40,29 +41,38 @@ def ledger_line(ledger: Document, category: str) -> tuple[int, int] | None:
 
 
 def variance(budget: int, actual: int) -> Variance | None:
-    """Variance of one budget line. None when the budget is zero: a percentage is undefined
-    there, and it is reported as undefined, never as zero."""
-    if budget == 0:
+    """Variance of one budget line. None when the budget is zero or negative: a percentage
+    is undefined there, and it is reported as undefined, never as zero.
+
+    The flag is decided on the exact figures. The percentage is rounded to one decimal for
+    display only, so 15.04 percent is shown as 15.0 and is still more than 15.
+    """
+    if budget <= 0:
         return None
     diff = actual - budget
-    percent = round(100.0 * diff / budget, 1)
-    if percent > REVIEW_PERCENT:
+    exact = Fraction(100 * diff, budget)
+    watch, review = Fraction(str(WATCH_PERCENT)), Fraction(str(REVIEW_PERCENT))
+    if exact > review:
         flag = "over_budget_review"
-    elif percent > WATCH_PERCENT:
+    elif exact > watch:
         flag = "watch"
-    elif percent < -REVIEW_PERCENT:
+    elif exact < -review:
         flag = "underspend_note"
     else:
         flag = "within_budget"
+    percent = round(float(exact), 1) + 0.0  # adding 0.0 turns -0.0 into 0.0
     return Variance(budget=budget, actual=actual, variance=diff, percent=percent, flag=flag)
 
 
 def variance_sentence(ledger: Document, category: str, v: Variance) -> str:
-    direction = "over" if v.variance > 0 else "under"
+    if v.variance == 0:
+        direction = ", on budget"
+    else:
+        direction = " over budget" if v.variance > 0 else " under budget"
     return (
         f"Ledger {ledger.doc_id} version {ledger.version}, period {ledger.meta.get('period')}, "
         f"budget line {category}: budget {v.budget} credits, actual {v.actual} credits, "
-        f"difference {abs(v.variance)} credits, {abs(v.percent)} percent {direction} budget. "
+        f"difference {abs(v.variance)} credits, {abs(v.percent)} percent{direction}. "
         f"Flag computed by rule {FINANCE_RULES_VERSION}: {v.flag}."
     )
 
@@ -72,8 +82,9 @@ def finance_rule_text() -> str:
         f"Rule {FINANCE_RULES_VERSION}. A line more than {WATCH_PERCENT:g} percent over budget is "
         f"flagged watch. A line more than {REVIEW_PERCENT:g} percent over budget is flagged "
         f"over_budget_review. A line more than {REVIEW_PERCENT:g} percent under budget is flagged "
-        "underspend_note. Any other line is flagged within_budget. A line with a zero budget has "
-        "no percentage and gets no flag."
+        "underspend_note. Any other line is flagged within_budget. The flag is decided on the "
+        "exact figures; percentages are shown rounded to one decimal. A line with a zero budget "
+        "has no percentage and gets no flag."
     )
 
 
@@ -86,8 +97,9 @@ class GrantCheck:
     eligible: bool
     code: str | None  # why not, when not eligible
     cost: int = 0
-    match_required: int = 0
+    match_required: int = 0  # the least the applicant must pay under the programme's terms
     requested: int = 0
+    own_funds: int = 0  # what the applicant pays: the cost less the requested amount
     word_limit: int = 0
 
 
@@ -109,16 +121,28 @@ def grant_check(
     if estimate.meta.get("project_type") not in (program.meta.get("eligible") or []):
         return GrantCheck(False, "PROJECT_TYPE_NOT_ELIGIBLE")
     cost = int(estimate.meta["cost"])
+    if cost <= 0:
+        return GrantCheck(False, "PROJECT_COST_INVALID")
     match_required = math.ceil(cost * int(program.meta["match_percent"]) / 100)
-    if match_required > int(facts.meta.get("match_funds_available", 0)):
-        return GrantCheck(False, "MATCH_NOT_AVAILABLE", cost=cost, match_required=match_required)
     requested = min(cost - match_required, int(program.meta["max_award"]))
+    # When the largest award is the limit, the applicant pays more than the required match.
+    own_funds = cost - requested
+    if own_funds > int(facts.meta.get("match_funds_available", 0)):
+        return GrantCheck(
+            False,
+            "MATCH_NOT_AVAILABLE",
+            cost=cost,
+            match_required=match_required,
+            requested=requested,
+            own_funds=own_funds,
+        )
     return GrantCheck(
         True,
         None,
         cost=cost,
         match_required=match_required,
         requested=requested,
+        own_funds=own_funds,
         word_limit=int(program.meta["word_limit"]),
     )
 
@@ -127,7 +151,8 @@ def grant_sentence(program: Document, estimate: Document, check: GrantCheck) -> 
     return (
         f"Computed by rule {GRANT_RULES_VERSION} for programme {program.doc_id} version "
         f"{program.version} and project {estimate.doc_id}: project cost {check.cost} credits, "
-        f"required match {check.match_required} credits, requested amount {check.requested} credits. "
+        f"requested amount {check.requested} credits, the association pays the remaining "
+        f"{check.own_funds} credits from its own funds. "
         f"The need statement may be at most {check.word_limit} words."
     )
 

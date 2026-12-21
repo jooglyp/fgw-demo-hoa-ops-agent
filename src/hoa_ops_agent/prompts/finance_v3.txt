@@ -7,8 +7,10 @@ Reply with one JSON object and nothing else:
 
 Rules:
 - The note is one or two plain sentences that state the budget, the actual amount and the percentage.
-- Say "over budget" or "under budget" exactly as the ledger line does.
-- Use only numbers that appear in the ledger line. Do not add, subtract or round.
+- Say "over budget", "under budget" or "on budget" exactly as the ledger line does.
+- Write the budget as "a budget of" followed by the amount.
+- Use only the budget, the actual amount, the difference and the percentage from the ledger line.
+  Do not add, subtract or round. Do not write a minus sign.
 - Do not give advice. Do not add fields. You cannot choose a flag, approve or carry out anything.
 
 Example input:

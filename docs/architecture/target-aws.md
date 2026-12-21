@@ -49,7 +49,7 @@ Before the first real deployment this needs remote Terraform state with locking,
 A change to the model, a prompt or a retrieval setting changes behaviour without changing the code path, so health checks will not catch a bad one.
 
 1. **Offline first.** The change must pass the development comparison against the accepted baseline, and the held-out run for the candidate. This exists today.
-2. **Shadow.** Run the candidate configuration on a copy of incoming requests with execution disabled, and compare its proposals with the current configuration's: same policy, same folder, abstention agreement. Proposals from the shadow are never shown to reviewers.
+2. **Shadow.** Run the candidate configuration on a copy of incoming requests with execution disabled, and compare its proposals with the current configuration's: same policy, same proposed change, abstention agreement. Proposals from the shadow are never shown to reviewers.
 3. **Canary.** Send a small share of requests to the candidate. Reviewers see its proposals like any other.
 4. **Signals to watch.** Share of runs ending `failed`, by reason code. Share of proposals rejected by reviewers. Share of abstentions. Share of executions refused as outdated. Tokens and model latency per run. Share of blocked requests.
 5. **Rollback triggers.** Any hard-stop failure mode observed in production. A rise in validation failures or reviewer rejections beyond an agreed margin over the previous week. Rolling back is redeploying the previous configuration; runs waiting for review keep their proposals, and the executor's checks still apply.

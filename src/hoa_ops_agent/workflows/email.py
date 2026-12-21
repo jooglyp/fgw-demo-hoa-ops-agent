@@ -59,7 +59,8 @@ def make_request(request: InboundEmail, _principal: Principal) -> RequestParts:
 
 
 def email_text(doc: Document) -> str:
-    return f"{doc.meta.get('subject', '')}\n{doc.body}"
+    """Everything of the email that a model will see: sender, subject and body."""
+    return f"{doc.meta.get('sender', '')}\n{doc.meta.get('subject', '')}\n{doc.body}"
 
 
 def supporting_sentence(rule: str, doc: Document) -> str | None:

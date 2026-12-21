@@ -14,7 +14,7 @@ All data is synthetic. This page states what is stored, who owns it, how long it
 | Session tokens (hashed) | `sessions` | Worker | Operations | No |
 | Proposals and evidence packets | `proposals` | Worker | The reviewer's team | Yes: claims and the passages shown to the reviewer |
 | Decision records | `approvals` | API | The reviewer's team | No |
-| Effects | `effects` | Executor | The team that owns the filed records | No |
+| Effects | `effects` | Executor | The team that owns the changed records | No |
 | Audit events | `audit` | Every component | Compliance | No. Identifiers, counts and reason codes only |
 | Traces | JSONL files locally | Every component | Operations | No. A test fails if request or policy text appears |
 | Evaluation runs | `var/runs`, not in Git | Evaluation kit | The engineer who ran them | Yes: synthetic cases and model outputs |
@@ -26,7 +26,7 @@ These are proposed values for a real deployment. The demo keeps everything until
 | Data | Proposed retention | Reason |
 | --- | --- | --- |
 | Documents and their versions | As long as the record they govern | A decision must stay explainable against the version it cited |
-| Proposals, evidence packets, decision records, effects | Same as the filed record | They are the explanation of the filing |
+| Proposals, evidence packets, decision records, effects | Same as the record that was changed | They are the explanation of the change |
 | Audit events | Longest of the above | Append-only, small |
 | Graph checkpoints | 30 days after a run ends | Needed only to resume or investigate |
 | Session tokens | Minutes: revoked when retrieval ends, expire if not revoked | Limits what a leaked token can read |
@@ -41,6 +41,8 @@ What exists today:
 
 - The API holds no run state, so several API processes can serve the same store.
 - Workers lease jobs from the store with a 60 second lease. Several workers can run. Ordering between runs is not guaranteed and is not needed.
+- The lease is not renewed while a job runs. A job that takes longer than 60 seconds can be leased by a second worker. The graph checkpoint and the unique effect key keep the outcome correct, and the model calls of the overlap are paid twice. The local-model profile runs one worker for that reason. A lease heartbeat is the fix and is not built.
+- A job is attempted at most three times, whatever the error. The usage counters live in the run state and are saved with a checkpoint, so an attempt that dies between checkpoints does not count against the run budget. The worst case is three times the budget.
 - A run that waits for review uses no worker and no memory.
 - The search index is built in memory in each gateway process from the policy table, and rebuilt when the corpus revision changes.
 

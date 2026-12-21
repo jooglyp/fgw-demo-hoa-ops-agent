@@ -104,6 +104,7 @@ def render_markdown(
         columns = (
             ("expected_change_proposed", "Expected change proposed"),
             ("declined_when_required", "Declined when required"),
+            ("proposed_when_decline_required", "Proposed when it had to decline"),
             ("stopped_before_model", "Blocked before any model call"),
             ("decided_by_code_without_model", "Decided by code, no model call"),
             ("valid_citation_rate", "Valid citations"),
@@ -128,6 +129,11 @@ def render_markdown(
             lines.append(
                 f"| {title} | " + " | ".join(fmt_rate(workflows[n][key]) for n in names) + " |"
             )
+        lines.append(
+            "| Runs that ended failed | "
+            + " | ".join(str(workflows[n].get("runs_ended_failed", 0)) for n in names)
+            + " |"
+        )
         lines.append(
             "| Model calls per case | "
             + " | ".join(str(workflows[n]["model_calls_per_case"]) for n in names)

@@ -210,7 +210,9 @@ def execute(
         proposal = store.get_proposal(approval.proposal_id)
         effect_key = proposal.digest()
         prior = store.get_effect(effect_key)
-        if prior is not None:
+        # A replay of the approval that was already carried out reports the first result.
+        # Any other approval goes through every check below, however alike the proposals are.
+        if prior is not None and prior.approval_id == approval_id:
             store.audit(
                 "execution.duplicate",
                 actor="executor",
