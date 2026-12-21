@@ -22,12 +22,12 @@ RUN mkdir -p /app/var/traces && chown -R app:app /app/var
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    APPROVAL_AGENT_HOST=0.0.0.0 \
-    APPROVAL_AGENT_PORT=8080
+    HOA_OPS_AGENT_HOST=0.0.0.0 \
+    HOA_OPS_AGENT_PORT=8080
 USER 10001:10001
 EXPOSE 8080
 # uvicorn and the worker both finish the request or job in hand on SIGTERM.
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
-  CMD ["python", "-c", "import os,urllib.request;urllib.request.urlopen('http://127.0.0.1:'+os.environ['APPROVAL_AGENT_PORT']+'/healthz', timeout=2)"]
-CMD ["approval-agent", "serve"]
+  CMD ["python", "-c", "import os,urllib.request;urllib.request.urlopen('http://127.0.0.1:'+os.environ['HOA_OPS_AGENT_PORT']+'/healthz', timeout=2)"]
+CMD ["hoa-ops-agent", "serve"]

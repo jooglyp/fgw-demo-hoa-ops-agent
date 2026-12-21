@@ -7,8 +7,8 @@ What this repository contains, where each part came from and under which licence
 | Item | Location | Origin |
 | --- | --- | --- |
 | Source code | `src/`, `scripts/`, `tests/` | Written for this repository |
-| Prompts | `src/approval_agent/prompts/` | Written for this repository. The few-shot examples use an invented signage policy |
-| Synthetic corpus, cases, reference answers | `fixtures/`, `evals/golden/` | Output of the seeded generator in `src/approval_agent/synth`. See `fixtures/SCHEMA.md` |
+| Prompts | `src/hoa_ops_agent/prompts/` | Written for this repository. The few-shot examples use an invented signage policy |
+| Synthetic corpus, cases, reference answers | `fixtures/`, `evals/golden/` | Output of the seeded generator in `src/hoa_ops_agent/synth`. See `fixtures/SCHEMA.md` |
 | Judge fixture and its labels | `evals/judge_fixture/` | Hand-written for this repository. Label provenance: `authored_reference` |
 | Comparison fixtures | `evals/fixtures/pipeline_pairs/` | Hand-built summaries for the comparison tests |
 | Failure-mode registry, thresholds | `evals/failure_modes.yaml`, `evals/gates.yaml` | Written for this repository |

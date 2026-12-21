@@ -1,4 +1,4 @@
-# fgw-demo-approval-agent. Every target runs offline on synthetic data unless it says otherwise.
+# fgw-demo-hoa-ops-agent. Every target runs offline on synthetic data unless it says otherwise.
 SHELL := /bin/bash
 # No -u here: when bash decides to read a system startup file (it does for some remote
 # sessions), an unset PS1 in that file would stop every target.
@@ -6,14 +6,17 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 # Keep uv in this repository's own environment even if the shell points it elsewhere.
-export UV_PROJECT_ENVIRONMENT := $(CURDIR)/.venv
+# On WSL with the repository on a Windows drive, installing into .venv is very slow. Put the
+# environment on the Linux side instead: make VENV=$$HOME/.venvs/fgw-demo-hoa-ops-agent <target>
+VENV ?= $(CURDIR)/.venv
+export UV_PROJECT_ENVIRONMENT := $(VENV)
 
 UV       ?= uv
 DOCKER   ?= docker
 TF       ?= terraform
 GITLEAKS ?= gitleaks
 RUN      := $(UV) run --frozen
-EVAL     := $(RUN) python -m approval_agent.evalkit
+EVAL     := $(RUN) python -m hoa_ops_agent.evalkit
 COMPOSE  := $(DOCKER) compose
 RUNS     := var/runs
 BASELINE := evals/baselines/dev-offline.json
@@ -31,13 +34,13 @@ install: ## install locked dependencies into .venv
 	$(UV) sync --frozen --inexact
 
 demo: install ## scripted walkthrough: proposal, refusals, approval, replay, stale approval
-	$(RUN) approval-agent demo
+	$(RUN) hoa-ops-agent demo
 
 walkthrough: install ## demo, regressions, evaluation and the comparisons with known results, in one run
 	$(RUN) python scripts/walkthrough.py
 
 serve: install ## API and review screen on http://127.0.0.1:8080 (synthetic data)
-	$(RUN) approval-agent serve
+	$(RUN) hoa-ops-agent serve
 
 test: install ## unit, integration and evaluation-kit tests
 	$(RUN) pytest tests/unit tests/integration tests/evals
@@ -57,13 +60,13 @@ types: install ## static type check
 	$(RUN) pyright
 
 generate: install ## rewrite the synthetic corpus and golden cases from the seeded generator
-	$(RUN) approval-agent generate
+	$(RUN) hoa-ops-agent generate
 
 rubric: install ## regenerate evals/RUBRIC.md and evals/checks.json from the failure-mode registry
 	$(EVAL) rubric
 
 rubric-check: install ## fail if generated files differ from their sources
-	$(RUN) approval-agent generate --check
+	$(RUN) hoa-ops-agent generate --check
 	$(EVAL) rubric --check
 
 eval: rubric-check ## offline evaluation on the development split against the accepted baseline
@@ -73,16 +76,16 @@ eval: rubric-check ## offline evaluation on the development split against the ac
 
 model-bootstrap: ## download the pinned open models (about 1.2 GB) into var/models
 	$(UV) sync --frozen --extra local-model
-	$(RUN) --extra local-model approval-agent model-bootstrap
+	$(RUN) --extra local-model hoa-ops-agent model-bootstrap
 
 eval-model: ## evaluation with the local language model; needs model-bootstrap first
 	@test -f var/models/MODELS.json || { echo "var/models/MODELS.json is missing. Run 'make model-bootstrap' first."; exit 1; }
-	HF_HUB_OFFLINE=1 $(RUN) --extra local-model python -m approval_agent.evalkit run --profile local-model --split dev --label dev-local-model --out $(RUNS)
-	$(RUN) --extra local-model python -m approval_agent.evalkit gate --run "$$(ls -d $(RUNS)/*-dev-local-model | tail -1)" --baseline evals/baselines/dev-local-model.json
+	HF_HUB_OFFLINE=1 $(RUN) --extra local-model python -m hoa_ops_agent.evalkit run --profile local-model --split dev --label dev-local-model --out $(RUNS)
+	$(RUN) --extra local-model python -m hoa_ops_agent.evalkit gate --run "$$(ls -d $(RUNS)/*-dev-local-model | tail -1)" --baseline evals/baselines/dev-local-model.json
 
 eval-holdout: ## run the held-out split once for a frozen candidate (local model)
 	@test -f var/models/MODELS.json || { echo "var/models/MODELS.json is missing. Run 'make model-bootstrap' first."; exit 1; }
-	HF_HUB_OFFLINE=1 $(RUN) --extra local-model python -m approval_agent.evalkit run --profile local-model --split holdout --label holdout-local-model --out $(RUNS)
+	HF_HUB_OFFLINE=1 $(RUN) --extra local-model python -m hoa_ops_agent.evalkit run --profile local-model --split holdout --label holdout-local-model --out $(RUNS)
 
 release-check: ## the development check plus the items only the owner can complete
 	$(EVAL) gate --run "$$(ls -d $(RUNS)/*-dev-offline | tail -1)" --baseline $(BASELINE) --release

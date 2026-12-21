@@ -98,7 +98,7 @@ def test_transient_gateway_failure_is_retried_then_gives_up(make_env: Any) -> No
 
     env = make_env()
     broken = dataclasses.replace(env.settings, gateway_url="http://127.0.0.1:9/gateway/mcp")
-    from approval_agent.service import AgentService
+    from hoa_ops_agent.service import AgentService
 
     service = AgentService(broken, clock=env.clock, model=env.model)
     run_id = env.submit()

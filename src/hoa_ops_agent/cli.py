@@ -1,4 +1,4 @@
-"""Command line entry point: ``approval-agent <command>``."""
+"""Command line entry point: ``hoa-ops-agent <command>``."""
 
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ def cmd_gateway(_args: argparse.Namespace) -> int:
     settings = load_settings()
     telemetry.init_tracing("gateway", settings.trace_dir)
     service = _service(settings)
-    hosts = [h for h in os.environ.get("APPROVAL_AGENT_GATEWAY_ALLOWED_HOSTS", "").split(",") if h]
+    hosts = [h for h in os.environ.get("HOA_OPS_AGENT_GATEWAY_ALLOWED_HOSTS", "").split(",") if h]
     _server, app = build_gateway(
         service.store, service.clock, service.index.search, allowed_hosts=hosts or None
     )
@@ -430,7 +430,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     _quiet_logs()
     parser = argparse.ArgumentParser(
-        prog="approval-agent", description="Synthetic approval-agent demo."
+        prog="hoa-ops-agent", description="Synthetic hoa-ops-agent demo."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

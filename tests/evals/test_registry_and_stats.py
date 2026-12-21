@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from approval_agent.evalkit import registry as reg
-from approval_agent.evalkit.stats import rate, wilson
+from hoa_ops_agent.evalkit import registry as reg
+from hoa_ops_agent.evalkit.stats import rate, wilson
 
 ROOT = Path(__file__).resolve().parents[2]
 

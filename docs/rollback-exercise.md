@@ -51,7 +51,7 @@ The first attempt showed a defect that the single-process tests could not show. 
 
 The fix: the first process to start records a starting point in the store, and every process derives the demo time from it (`clock.py`, `Store.shared_value`). After the fix the 20 audit events of the exercise, written by three processes, are in time order. A unit test covers two clocks on one store.
 
-This applies to the demo clock only. With `APPROVAL_AGENT_CLOCK=system` every process uses the machine's clock.
+This applies to the demo clock only. With `HOA_OPS_AGENT_CLOCK=system` every process uses the machine's clock.
 
 ## What it does not cover
 

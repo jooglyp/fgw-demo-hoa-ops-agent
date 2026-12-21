@@ -4,10 +4,10 @@ from typing import Any
 
 import pytest
 
-from approval_agent.domain import Principal, RepairRequest
-from approval_agent.errors import BudgetExceeded
-from approval_agent.harness import HarnessConfig, Limits, RunBudget
-from approval_agent.policy import check_eligibility
+from hoa_ops_agent.domain import Principal, RepairRequest
+from hoa_ops_agent.errors import BudgetExceeded
+from hoa_ops_agent.harness import HarnessConfig, Limits, RunBudget
+from hoa_ops_agent.policy import check_eligibility
 
 ANA = Principal(principal_id="a", scopes=["facilities"])
 
@@ -94,8 +94,8 @@ def test_demo_clocks_that_share_a_store_agree_on_the_time(tmp_path: Any) -> None
     """Two processes on one store must not disagree about expiry times."""
     import time
 
-    from approval_agent.clock import FIXTURE_EPOCH, make_clock
-    from approval_agent.store import Store
+    from hoa_ops_agent.clock import FIXTURE_EPOCH, make_clock
+    from hoa_ops_agent.store import Store
 
     store = Store(f"sqlite:///{tmp_path}/clock.db")
     store.create_all()
@@ -110,8 +110,8 @@ def test_demo_clocks_that_share_a_store_agree_on_the_time(tmp_path: Any) -> None
 
 
 def test_every_profile_has_runtime_defaults_harness_settings_and_existing_prompts() -> None:
-    from approval_agent.config import PROFILE_DEFAULTS
-    from approval_agent.harness import PROFILES, harness_for, load_prompt
+    from hoa_ops_agent.config import PROFILE_DEFAULTS
+    from hoa_ops_agent.harness import PROFILES, harness_for, load_prompt
 
     assert set(PROFILE_DEFAULTS) == set(PROFILES)
     for name, config in PROFILES.items():

@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from approval_agent import approvals, telemetry
-from approval_agent.errors import AccessDenied, ExecutionRefused, InvalidRequest
+from hoa_ops_agent import approvals, telemetry
+from hoa_ops_agent.errors import AccessDenied, ExecutionRefused, InvalidRequest
 from tests.conftest import ANA, CY, DEE, Env
 
 pytestmark = pytest.mark.regression

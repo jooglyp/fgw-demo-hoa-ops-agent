@@ -4,15 +4,15 @@ from datetime import timedelta
 
 import pytest
 
-from approval_agent.clock import FIXTURE_EPOCH
-from approval_agent.domain import Hit
-from approval_agent.retrieval import packet as pk
-from approval_agent.retrieval.bm25 import BM25
-from approval_agent.retrieval.dense import HashingEmbedder
-from approval_agent.retrieval.index import MODES, CorpusIndex, SearchConfig, reciprocal_rank_fusion
-from approval_agent.retrieval.rerank import OverlapReranker
-from approval_agent.retrieval.text import ChunkingConfig, chunk_document
-from approval_agent.synth.generator import build_corpus
+from hoa_ops_agent.clock import FIXTURE_EPOCH
+from hoa_ops_agent.domain import Hit
+from hoa_ops_agent.retrieval import packet as pk
+from hoa_ops_agent.retrieval.bm25 import BM25
+from hoa_ops_agent.retrieval.dense import HashingEmbedder
+from hoa_ops_agent.retrieval.index import MODES, CorpusIndex, SearchConfig, reciprocal_rank_fusion
+from hoa_ops_agent.retrieval.rerank import OverlapReranker
+from hoa_ops_agent.retrieval.text import ChunkingConfig, chunk_document
+from hoa_ops_agent.synth.generator import build_corpus
 
 DOCS = [p.doc for p in build_corpus()]
 

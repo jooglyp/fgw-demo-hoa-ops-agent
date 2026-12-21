@@ -5,42 +5,42 @@ locals {
 
   # The same settings the compose file gives the three processes.
   common_environment = [
-    { name = "APPROVAL_AGENT_WORKER_MODE", value = "external" },
-    { name = "APPROVAL_AGENT_PROFILE", value = "offline" },
-    { name = "APPROVAL_AGENT_CLOCK", value = "system" },
-    { name = "APPROVAL_AGENT_HOST", value = "0.0.0.0" },
-    { name = "APPROVAL_AGENT_TRACE_DIR", value = "/tmp/traces" },
-    { name = "APPROVAL_AGENT_GATEWAY_URL", value = "http://gateway.${var.name}.internal:8081/mcp" },
+    { name = "HOA_OPS_AGENT_WORKER_MODE", value = "external" },
+    { name = "HOA_OPS_AGENT_PROFILE", value = "offline" },
+    { name = "HOA_OPS_AGENT_CLOCK", value = "system" },
+    { name = "HOA_OPS_AGENT_HOST", value = "0.0.0.0" },
+    { name = "HOA_OPS_AGENT_TRACE_DIR", value = "/tmp/traces" },
+    { name = "HOA_OPS_AGENT_GATEWAY_URL", value = "http://gateway.${var.name}.internal:8081/mcp" },
   ]
 
   secrets = [
-    { name = "APPROVAL_AGENT_DATABASE_URL", valueFrom = var.database_url_secret_arn },
+    { name = "HOA_OPS_AGENT_DATABASE_URL", valueFrom = var.database_url_secret_arn },
   ]
 
   services = {
     api = {
-      command = ["approval-agent", "serve"]
+      command = ["hoa-ops-agent", "serve"]
       port    = 8080
       count   = var.api_desired_count
       health  = ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
-      extra   = [{ name = "APPROVAL_AGENT_PORT", value = "8080" }]
+      extra   = [{ name = "HOA_OPS_AGENT_PORT", value = "8080" }]
     }
     gateway = {
-      command = ["approval-agent", "gateway"]
+      command = ["hoa-ops-agent", "gateway"]
       port    = 8081
       count   = var.gateway_desired_count
       health  = ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8081/healthz', timeout=2)"]
       extra = [
-        { name = "APPROVAL_AGENT_PORT", value = "8081" },
-        { name = "APPROVAL_AGENT_GATEWAY_ALLOWED_HOSTS", value = "gateway.${var.name}.internal:8081" },
+        { name = "HOA_OPS_AGENT_PORT", value = "8081" },
+        { name = "HOA_OPS_AGENT_GATEWAY_ALLOWED_HOSTS", value = "gateway.${var.name}.internal:8081" },
       ]
     }
     worker = {
-      command = ["approval-agent", "worker"]
+      command = ["hoa-ops-agent", "worker"]
       port    = null
       count   = var.worker_desired_count
       health  = ["CMD", "python", "-c", "import os,sys,time;sys.exit(0 if time.time()-os.path.getmtime('/tmp/worker.alive')<30 else 1)"]
-      extra   = [{ name = "APPROVAL_AGENT_WORKER_HEARTBEAT", value = "/tmp/worker.alive" }]
+      extra   = [{ name = "HOA_OPS_AGENT_WORKER_HEARTBEAT", value = "/tmp/worker.alive" }]
     }
   }
 }

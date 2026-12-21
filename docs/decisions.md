@@ -12,7 +12,7 @@ Counts are written as "x of y". With 40 or fewer cases per group the intervals a
 
 **Alternatives.** Take the top passages by score only. Or, for the best-scoring policies, also add the other passages of the same policy version ("sibling expansion"), for 1 or 3 policies.
 
-**Experiment.** `python -m approval_agent.evalkit ablate --embedder fastembed --reranker fastembed`, 40 development cases that expect a proposal, hybrid retrieval, 60-word passages, 700-token budget. Measure: the packet contains the expected policy's passage that names the folder.
+**Experiment.** `python -m hoa_ops_agent.evalkit ablate --embedder fastembed --reranker fastembed`, 40 development cases that expect a proposal, hybrid retrieval, 60-word passages, 700-token budget. Measure: the packet contains the expected policy's passage that names the folder.
 
 | Policies expanded | Filing rule in packet | Mean packet tokens |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ Counts are written as "x of y". With 40 or fewer cases per group the intervals a
 
 **Question.** The judge decides whether the cited text supports a claim (failure mode FM-CIT-02). The first version compared the request with all words in the cited passage.
 
-**Experiment.** `python -m approval_agent.evalkit judge --version <name>` on the 24 hand-written items in `evals/judge_fixture/` (11 reference passes, 13 reference failures).
+**Experiment.** `python -m hoa_ops_agent.evalkit judge --version <name>` on the 24 hand-written items in `evals/judge_fixture/` (11 reference passes, 13 reference failures).
 
 | Judge | Reference passes accepted | Reference failures caught |
 | --- | --- | --- |

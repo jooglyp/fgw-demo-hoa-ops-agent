@@ -10,13 +10,13 @@ from pathlib import Path
 
 from .service import AgentService
 
-log = logging.getLogger("approval_agent.worker")
+log = logging.getLogger("hoa_ops_agent.worker")
 
 
 def run_worker(service: AgentService, stop: threading.Event, poll_seconds: float = 0.25) -> None:
     worker_id = f"worker-{os.getpid()}-{threading.get_ident() % 10000}"
     # Container health check: the file's age shows that the loop is still turning.
-    heartbeat = os.environ.get("APPROVAL_AGENT_WORKER_HEARTBEAT")
+    heartbeat = os.environ.get("HOA_OPS_AGENT_WORKER_HEARTBEAT")
     while not stop.is_set():
         if heartbeat:
             Path(heartbeat).touch()

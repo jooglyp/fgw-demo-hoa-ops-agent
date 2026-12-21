@@ -3,4 +3,4 @@
 services:
   worker:
     environment:
-      APPROVAL_AGENT_GATEWAY_URL: http://gateway:9999/mcp
+      HOA_OPS_AGENT_GATEWAY_URL: http://gateway:9999/mcp

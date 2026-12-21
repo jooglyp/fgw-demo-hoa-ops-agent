@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from approval_agent.models.base import ModelTurn
-from approval_agent.models.scripted import ScriptedModel
-from approval_agent.retrieval import packet as pk
+from hoa_ops_agent.models.base import ModelTurn
+from hoa_ops_agent.models.scripted import ScriptedModel
+from hoa_ops_agent.retrieval import packet as pk
 from tests.conftest import ANA, BO, DEE, DOME, Env
 
 pytestmark = pytest.mark.regression
@@ -100,7 +100,7 @@ def _draft(doc_id: str, version: int, chunk_id: str, folder: str) -> dict[str, A
 def test_a_model_that_insists_on_bad_evidence_is_stopped_by_validation(
     make_env: Any, label: str, expected_codes: set[str]
 ) -> None:
-    from approval_agent.synth.generator import build_corpus
+    from hoa_ops_agent.synth.generator import build_corpus
 
     corpus = build_corpus()
     expired = next(p for p in corpus if p.category == "dome-drive" and p.role == "expired")

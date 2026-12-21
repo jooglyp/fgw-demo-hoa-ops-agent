@@ -102,9 +102,9 @@ def memory_spans() -> list[ReadableSpan]:
 
 def _tracer() -> trace.Tracer:
     if _provider is None:
-        init_tracing("approval-agent", None)
+        init_tracing("hoa-ops-agent", None)
     assert _provider is not None
-    return _provider.get_tracer("approval_agent")
+    return _provider.get_tracer("hoa_ops_agent")
 
 
 def safe_attrs(attrs: dict[str, Any]) -> dict[str, Any]:

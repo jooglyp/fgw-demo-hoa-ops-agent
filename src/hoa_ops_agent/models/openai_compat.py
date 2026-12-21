@@ -2,7 +2,7 @@
 
 This covers local servers (llama.cpp server, Ollama, vLLM) and hosted ones.
 The default demo does not use it. If a key is needed it is read from
-``APPROVAL_AGENT_MODEL_API_KEY`` by this adapter only; it is never placed in
+``HOA_OPS_AGENT_MODEL_API_KEY`` by this adapter only; it is never placed in
 a prompt, a tool argument, a span or the audit trail.
 """
 
@@ -91,7 +91,7 @@ class OpenAICompatModel:
                 "json_schema": {"name": "output", "schema": json_schema},
             }
         headers = {}
-        key = os.environ.get("APPROVAL_AGENT_MODEL_API_KEY")
+        key = os.environ.get("HOA_OPS_AGENT_MODEL_API_KEY")
         if key:
             headers["Authorization"] = f"Bearer {key}"
         try:

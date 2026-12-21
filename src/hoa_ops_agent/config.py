@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def _env(name: str, default: str) -> str:
-    return os.environ.get(f"APPROVAL_AGENT_{name}", default)
+    return os.environ.get(f"HOA_OPS_AGENT_{name}", default)
 
 
 # A profile names a tested combination of model, embedder and retrieval mode.
@@ -28,7 +28,7 @@ PROFILE_DEFAULTS: dict[str, dict[str, str]] = {
 def _profile_env(name: str) -> str:
     profile = _env("PROFILE", "offline")
     if profile not in PROFILE_DEFAULTS:
-        raise ValueError(f"unknown APPROVAL_AGENT_PROFILE: {profile}")
+        raise ValueError(f"unknown HOA_OPS_AGENT_PROFILE: {profile}")
     return _env(name, PROFILE_DEFAULTS[profile][name])
 
 

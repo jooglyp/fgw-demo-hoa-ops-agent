@@ -81,7 +81,7 @@ def create_app(
                 state["worker"].join(timeout=20)
 
     app = FastAPI(
-        title="fgw-demo-approval-agent (synthetic data)", version="0.1.0", lifespan=lifespan
+        title="fgw-demo-hoa-ops-agent (synthetic data)", version="0.1.0", lifespan=lifespan
     )
     if gateway_app is not None:
         app.mount("/gateway", gateway_app)

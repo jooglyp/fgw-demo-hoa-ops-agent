@@ -11,15 +11,15 @@ from typing import Any
 
 import pytest
 
-from approval_agent import telemetry
-from approval_agent.api.app import create_app
-from approval_agent.clock import ManualClock
-from approval_agent.config import Settings
-from approval_agent.domain import Principal, RepairRequest
-from approval_agent.harness import HarnessConfig
-from approval_agent.localserver import free_port, serve_in_thread
-from approval_agent.models.scripted import ScriptedModel
-from approval_agent.service import AgentService
+from hoa_ops_agent import telemetry
+from hoa_ops_agent.api.app import create_app
+from hoa_ops_agent.clock import ManualClock
+from hoa_ops_agent.config import Settings
+from hoa_ops_agent.domain import Principal, RepairRequest
+from hoa_ops_agent.harness import HarnessConfig
+from hoa_ops_agent.localserver import free_port, serve_in_thread
+from hoa_ops_agent.models.scripted import ScriptedModel
+from hoa_ops_agent.service import AgentService
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "fixtures" / "corpus.jsonl"

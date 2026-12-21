@@ -22,14 +22,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAIRS = "evals/fixtures/pipeline_pairs"
-EVALKIT = [sys.executable, "-m", "approval_agent.evalkit"]
+EVALKIT = [sys.executable, "-m", "hoa_ops_agent.evalkit"]
 BASELINE = "evals/baselines/dev-offline.json"
 
 # (title, command, expected exit code, what the exit code means here)
 STEPS: list[tuple[str, list[str], int, str]] = [
     (
         "Demo: request, proposal, refusals, approval, replay, outdated approval, trace",
-        [sys.executable, "-m", "approval_agent.cli", "demo"],
+        [sys.executable, "-m", "hoa_ops_agent.cli", "demo"],
         0,
         "walkthrough completed",
     ),

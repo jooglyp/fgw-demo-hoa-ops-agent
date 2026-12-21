@@ -30,7 +30,7 @@ ASSUMED_PRICE_PER_1K_OUTPUT = 0.0015
 
 def load_prompt(name: str) -> str:
     return (
-        resources.files("approval_agent.prompts")
+        resources.files("hoa_ops_agent.prompts")
         .joinpath(f"{name}.txt")
         .read_text(encoding="utf-8")
     )

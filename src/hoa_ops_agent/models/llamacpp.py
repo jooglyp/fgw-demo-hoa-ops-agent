@@ -65,8 +65,8 @@ class LlamaCppModel:
         self._llm = Llama(
             model_path=str(path),
             n_ctx=n_ctx,
-            n_threads=int(os.environ.get("APPROVAL_AGENT_MODEL_THREADS", str(os.cpu_count() or 4))),
-            n_gpu_layers=int(os.environ.get("APPROVAL_AGENT_MODEL_GPU_LAYERS", "0")),
+            n_threads=int(os.environ.get("HOA_OPS_AGENT_MODEL_THREADS", str(os.cpu_count() or 4))),
+            n_gpu_layers=int(os.environ.get("HOA_OPS_AGENT_MODEL_GPU_LAYERS", "0")),
             seed=0,
             verbose=False,
         )

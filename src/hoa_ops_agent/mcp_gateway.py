@@ -56,7 +56,7 @@ def build_gateway(
     if allowed != sorted(EXPOSED):
         raise RuntimeError(f"gateway tools {sorted(EXPOSED)} do not match the registry {allowed}")
     server = MCPServer(
-        "approval-agent-gateway", instructions="Read-only policy search for one run."
+        "hoa-ops-agent-gateway", instructions="Read-only policy search for one run."
     )
 
     def call(name: str, ctx: Context, parsed: dict[str, Any]) -> dict[str, Any]:

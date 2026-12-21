@@ -1,1 +1,0 @@
-"""Synthetic approval-agent demo."""

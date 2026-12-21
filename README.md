@@ -1,4 +1,4 @@
-# fgw-demo-approval-agent
+# fgw-demo-hoa-ops-agent
 
 Grounded document review with human-approved actions. A demonstration project.
 
@@ -206,7 +206,7 @@ The judge that grades claim support is scored on 24 hand-written items: it accep
 ```bash
 make model-bootstrap   # downloads about 1.2 GB into var/models, once
 make eval-model        # development split with the local model, about 35 minutes on a laptop CPU; ends RED at present
-APPROVAL_AGENT_PROFILE=local-model make serve
+HOA_OPS_AGENT_PROFILE=local-model make serve
 ```
 
 | Use | Model | Revision | Licence |
@@ -216,7 +216,7 @@ APPROVAL_AGENT_PROFILE=local-model make serve
 
 Hardware used for the published numbers: AMD Ryzen 7 8845HS, 12 logical processors and 23 GB memory available to WSL, CPU inference. About 4 GB of memory is enough. After the download, nothing calls the network. Sources and licences are in [docs/provenance.md](docs/provenance.md).
 
-A second provider uses the same interface: set `APPROVAL_AGENT_MODEL_PROVIDER=openai-compatible` with a base URL and a model name (see `.env.example`). The key, if any, is read by that adapter only and is never given to the model or written to a trace.
+A second provider uses the same interface: set `HOA_OPS_AGENT_MODEL_PROVIDER=openai-compatible` with a base URL and a model name (see `.env.example`). The key, if any, is read by that adapter only and is never given to the model or written to a trace.
 
 ## Commands
 
@@ -240,9 +240,9 @@ A second provider uses the same interface: set `APPROVAL_AGENT_MODEL_PROVIDER=op
 ## Repository layout
 
 ```text
-src/approval_agent/           application code: agents, tools, gateway, approvals, store, models, telemetry
-src/approval_agent/evalkit/   evaluation runner, graders, comparison, review view
-src/approval_agent/synth/     seeded generator for the corpus and the cases
+src/hoa_ops_agent/           application code: agents, tools, gateway, approvals, store, models, telemetry
+src/hoa_ops_agent/evalkit/   evaluation runner, graders, comparison, review view
+src/hoa_ops_agent/synth/     seeded generator for the corpus and the cases
 fixtures/                     synthetic corpus and demo identities, with SCHEMA.md
 evals/                        failure modes, rubric, thresholds, cases, baselines, sample reports
 tests/                        unit, integration, regression and evaluation-kit tests

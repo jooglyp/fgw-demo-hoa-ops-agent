@@ -35,7 +35,7 @@ curl -s -H "X-Demo-User: ops-dee" http://127.0.0.1:8080/api/runs \
 
 | Reason code | Likely cause | What to check |
 | --- | --- | --- |
-| `RETRIES_EXHAUSTED:GATEWAY_UNREACHABLE` | Tool gateway is down or its address is wrong | Gateway health, `APPROVAL_AGENT_GATEWAY_URL`, allowed hosts setting |
+| `RETRIES_EXHAUSTED:GATEWAY_UNREACHABLE` | Tool gateway is down or its address is wrong | Gateway health, `HOA_OPS_AGENT_GATEWAY_URL`, allowed hosts setting |
 | `RETRIES_EXHAUSTED:RETRIEVAL_AGENT_ERROR` | Error inside the retrieval agent loop | Worker log for the error class; model endpoint health |
 | `MALFORMED_OUTPUT_NOT_JSON`, `MALFORMED_OUTPUT_SCHEMA_MISMATCH` | The model stopped following the output contract | Was the model or the prompt changed? Compare the harness manifest of a failing run with a good run |
 | `VALIDATION_FAILED:<code>` | Draft was well formed and not supported by the evidence | Which code dominates. `MISSING_REQUIRED_CLAIM` and `CITATION_NOT_IN_PACKET` point at the prompt or the model; `POLICY_NOT_IN_FORCE` points at the corpus |
@@ -48,8 +48,8 @@ Each run view (`GET /api/runs/{id}`) includes the harness manifest: prompt ids w
 ## Step 3: where is the time or the error
 
 ```bash
-uv run approval-agent trace                      # latency and error count per span name
-uv run approval-agent trace --trace-id <id>      # one run as a tree
+uv run hoa-ops-agent trace                      # latency and error count per span name
+uv run hoa-ops-agent trace --trace-id <id>      # one run as a tree
 ```
 
 The trace id is in the run view. One trace covers the API request, the worker's graph nodes, each model call and each tool call in the gateway. Look for the span with the error status or the large duration.

@@ -6,7 +6,7 @@ import threading
 
 import pytest
 
-from approval_agent import approvals
+from hoa_ops_agent import approvals
 from tests.conftest import CY, DEE, Env
 
 pytestmark = pytest.mark.regression

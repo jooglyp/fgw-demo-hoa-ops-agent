@@ -1,5 +1,5 @@
 [project]
-name = "fgw-demo-approval-agent"
+name = "fgw-demo-hoa-ops-agent"
 version = "0.1.0"
 description = "Synthetic demo: grounded document review with human-approved actions. All data is invented."
 readme = "README.md"
@@ -32,7 +32,7 @@ local-model = [
 ]
 
 [project.scripts]
-approval-agent = "approval_agent.cli:main"
+hoa-ops-agent = "hoa_ops_agent.cli:main"
 
 [dependency-groups]
 dev = [
@@ -48,7 +48,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/approval_agent"]
+packages = ["src/hoa_ops_agent"]
 
 [tool.ruff]
 line-length = 100

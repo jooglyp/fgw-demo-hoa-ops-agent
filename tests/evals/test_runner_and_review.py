@@ -9,12 +9,12 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from approval_agent import approvals
-from approval_agent.errors import NotFound
-from approval_agent.evalkit import runner
-from approval_agent.evalkit.review_app import create_review_app, load_human_labels
-from approval_agent.harness import HarnessConfig
-from approval_agent.models.scripted import ScriptedModel
+from hoa_ops_agent import approvals
+from hoa_ops_agent.errors import NotFound
+from hoa_ops_agent.evalkit import runner
+from hoa_ops_agent.evalkit.review_app import create_review_app, load_human_labels
+from hoa_ops_agent.harness import HarnessConfig
+from hoa_ops_agent.models.scripted import ScriptedModel
 from tests.conftest import DEE, Env
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -114,9 +114,9 @@ def test_answers_are_not_read_while_cases_run(
 def test_a_crashed_case_is_counted_as_missing_and_blocks(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from approval_agent.evalkit import compare as cmp
-    from approval_agent.evalkit.judges import JUDGES
-    from approval_agent.evalkit.registry import load_registry
+    from hoa_ops_agent.evalkit import compare as cmp
+    from hoa_ops_agent.evalkit.judges import JUDGES
+    from hoa_ops_agent.evalkit.registry import load_registry
 
     monkeypatch.chdir(ROOT)
     cases = runner.load_cases("dev")[:2]

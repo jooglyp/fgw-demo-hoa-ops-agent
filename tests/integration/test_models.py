@@ -8,10 +8,10 @@ from typing import Any
 import httpx
 import pytest
 
-from approval_agent.errors import TransientFailure
-from approval_agent.models.llamacpp import tool_choice_schema
-from approval_agent.models.openai_compat import OpenAICompatModel
-from approval_agent.models.scripted import ScriptedModel
+from hoa_ops_agent.errors import TransientFailure
+from hoa_ops_agent.models.llamacpp import tool_choice_schema
+from hoa_ops_agent.models.openai_compat import OpenAICompatModel
+from hoa_ops_agent.models.scripted import ScriptedModel
 from tests.conftest import DEE
 
 
@@ -101,7 +101,7 @@ def test_api_key_is_sent_only_as_a_header(monkeypatch: pytest.MonkeyPatch) -> No
         captured["body"] = request.content.decode()
         return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}], "usage": {}})
 
-    monkeypatch.setenv("APPROVAL_AGENT_MODEL_API_KEY", "placeholder-value")
+    monkeypatch.setenv("HOA_OPS_AGENT_MODEL_API_KEY", "placeholder-value")
     model = OpenAICompatModel(
         "http://model.invalid/v1", "m", client=httpx.Client(transport=httpx.MockTransport(handler))
     )
@@ -127,7 +127,7 @@ def test_local_model_tool_schema_offers_each_tool_or_finish() -> None:
 def test_the_retrieval_model_sees_a_digest_of_search_results_not_the_full_text() -> None:
     import json
 
-    from approval_agent.models.strands_bridge import DIGEST_WORDS, digest_tool_result
+    from hoa_ops_agent.models.strands_bridge import DIGEST_WORDS, digest_tool_result
 
     long_text = " ".join(f"word{i}" for i in range(200))
     body = json.dumps(
@@ -144,8 +144,8 @@ def test_the_retrieval_model_sees_a_digest_of_search_results_not_the_full_text()
 
 
 def test_string_length_limits_are_removed_from_the_grammar_schema_only() -> None:
-    from approval_agent.domain import ProposalDraft
-    from approval_agent.models.llamacpp import grammar_schema
+    from hoa_ops_agent.domain import ProposalDraft
+    from hoa_ops_agent.models.llamacpp import grammar_schema
 
     schema = ProposalDraft.model_json_schema()
     assert "maxLength" in str(schema), "the contract itself keeps its limits"

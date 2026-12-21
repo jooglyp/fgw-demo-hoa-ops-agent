@@ -10,8 +10,8 @@ import pytest
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from approval_agent.errors import AccessDenied, InvalidRequest
-from approval_agent.tools import REGISTRY, AgentToolAdapter, CliToolAdapter, ToolContext
+from hoa_ops_agent.errors import AccessDenied, InvalidRequest
+from hoa_ops_agent.tools import REGISTRY, AgentToolAdapter, CliToolAdapter, ToolContext
 from tests.conftest import ANA, BO, CY, Env
 
 OTHER_SCOPE_QUERY = "exhibit display case hinge and case light strip"

@@ -30,7 +30,7 @@ ALLOWED = (
 )
 # Packages whose metadata has no usable licence field. Each was checked by hand.
 REVIEWED = {
-    "fgw-demo-approval-agent": "Apache-2.0 (this project)",
+    "fgw-demo-hoa-ops-agent": "Apache-2.0 (this project)",
     "py_rust_stemmers": "MIT (licence file inside the wheel; the metadata field is empty)",
 }
 

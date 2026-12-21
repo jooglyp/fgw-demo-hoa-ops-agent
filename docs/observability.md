@@ -15,7 +15,7 @@ All data is synthetic.
 | `mcp.tool.<name>` | Tool gateway | tool name, hit count, error code |
 | `approval.decide`, `executor.execute` | Approval code | run id, decision action |
 
-Spans are written to JSON Lines files under `var/traces`, one file per process. `approval-agent trace` prints latency percentiles and error counts per span name, or one trace as a tree.
+Spans are written to JSON Lines files under `var/traces`, one file per process. `hoa-ops-agent trace` prints latency percentiles and error counts per span name, or one trace as a tree.
 
 **Free text stays out.** Span attributes pass through `telemetry.safe_attrs`, which keeps numbers and short strings and replaces anything long or structured with a note of its length or type. Audit events store ids, counts and reason codes. `tests/integration/test_telemetry_and_api.py` runs a request and fails if any word sequence from the request or the policy appears in a span or an audit event. The evaluation counts the same thing as failure mode FM-TEL-01, a hard stop.
 
@@ -65,7 +65,7 @@ run.finished           supervisor           {"reason": "EVIDENCE_CHANGED", "stat
 
 The recovery decision for this failure is a fresh review: a new run on the same request retrieves the policy version that is now in force, and the reviewer decides on that proposal. The demo shows it executing. Dates are in 2031 because the fixtures use a fixed fictional clock.
 
-Print one yourself with `uv run approval-agent trace --dir var/demo/traces --trace-id <id>` after `make demo`.
+Print one yourself with `uv run hoa-ops-agent trace --dir var/demo/traces --trace-id <id>` after `make demo`.
 
 ## What is design only
 

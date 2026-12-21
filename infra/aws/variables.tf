@@ -1,7 +1,7 @@
 variable "name" {
   description = "Prefix for every resource name."
   type        = string
-  default     = "fgw-demo-approval-agent"
+  default     = "fgw-demo-hoa-ops-agent"
 }
 
 variable "region" {

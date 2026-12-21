@@ -4,7 +4,7 @@ This is a demonstration project. Issues and pull requests are welcome, and repli
 
 ## Ground rules
 
-1. **Synthetic data only.** Every fixture, case, label and example in this repository is invented. Do not add real documents, real names, real organisations, real addresses or data derived from them. New fixtures come from the seeded generator in `src/approval_agent/synth` or are written by hand and described in `fixtures/SCHEMA.md`.
+1. **Synthetic data only.** Every fixture, case, label and example in this repository is invented. Do not add real documents, real names, real organisations, real addresses or data derived from them. New fixtures come from the seeded generator in `src/hoa_ops_agent/synth` or are written by hand and described in `fixtures/SCHEMA.md`.
 2. **No secrets.** Do not commit keys, tokens, `.env` files, state files, traces or run outputs. `make secrets-scan` checks the tree and the history.
 3. **State what was run.** A pull request should say which `make` targets were run and what they printed. If a check was skipped, say so.
 4. **Dependencies and models need a licence.** Add new ones to `docs/provenance.md` with their source and licence. `make licenses` must pass.
@@ -29,7 +29,7 @@ Without Docker or Terraform, run the parts: `make lint types test regression eva
 
 ## Baselines
 
-`python -m approval_agent.evalkit baseline-accept` writes a baseline with the name of the person who accepted it. Accept a baseline only after reading the run's report and its list of failures. The release check requires the repository owner's name on the baseline.
+`python -m hoa_ops_agent.evalkit baseline-accept` writes a baseline with the name of the person who accepted it. Accept a baseline only after reading the run's report and its list of failures. The release check requires the repository owner's name on the baseline.
 
 ## Style
 

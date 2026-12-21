@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-from approval_agent.agents.proposal_writer import coverage_options
-from approval_agent.domain import EvidenceItem, EvidencePacket
-from approval_agent.harness import HarnessConfig
-from approval_agent.models.scripted import ScriptedModel
-from approval_agent.retrieval.text import ChunkingConfig
+from hoa_ops_agent.agents.proposal_writer import coverage_options
+from hoa_ops_agent.domain import EvidenceItem, EvidencePacket
+from hoa_ops_agent.harness import HarnessConfig
+from hoa_ops_agent.models.scripted import ScriptedModel
+from hoa_ops_agent.retrieval.text import ChunkingConfig
 from tests.conftest import DEE
 
 pytestmark = pytest.mark.regression

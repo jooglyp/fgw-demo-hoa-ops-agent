@@ -24,12 +24,12 @@ from typing import Any
 
 import httpx
 
-from approval_agent import telemetry
-from approval_agent.api.app import create_app
-from approval_agent.config import Settings
-from approval_agent.localserver import free_port, serve_in_thread
-from approval_agent.service import AgentService
-from approval_agent.worker import run_worker
+from hoa_ops_agent import telemetry
+from hoa_ops_agent.api.app import create_app
+from hoa_ops_agent.config import Settings
+from hoa_ops_agent.localserver import free_port, serve_in_thread
+from hoa_ops_agent.service import AgentService
+from hoa_ops_agent.worker import run_worker
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "var" / "load-test"

@@ -9,10 +9,10 @@ from typing import Any
 
 import pytest
 
-from approval_agent.evalkit import compare as cmp
-from approval_agent.evalkit.__main__ import _judge_regression, main
-from approval_agent.evalkit.judges import JUDGES, JudgeItem
-from approval_agent.evalkit.registry import load_registry
+from hoa_ops_agent.evalkit import compare as cmp
+from hoa_ops_agent.evalkit.__main__ import _judge_regression, main
+from hoa_ops_agent.evalkit.judges import JUDGES, JudgeItem
+from hoa_ops_agent.evalkit.registry import load_registry
 
 ROOT = Path(__file__).resolve().parents[2]
 PAIRS = ROOT / "evals/fixtures/pipeline_pairs"

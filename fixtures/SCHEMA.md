@@ -1,6 +1,6 @@
 # Fixture schema
 
-Everything under `fixtures/` and `evals/golden/` is **synthetic**. It was written for this repository by a seeded generator (`src/approval_agent/synth`, version `synth/1`, seed `20310314`). No record was sampled, paraphrased, perturbed, hashed or fitted from any real source.
+Everything under `fixtures/` and `evals/golden/` is **synthetic**. It was written for this repository by a seeded generator (`src/hoa_ops_agent/synth`, version `synth/1`, seed `20310314`). No record was sampled, paraphrased, perturbed, hashed or fitted from any real source.
 
 The setting is invented: "Brindlemoor Observatory" with two sites, "Kestrel Ridge" and "Tarn Hollow". The equipment names, policy numbers, folder paths, response windows and sign-off amounts are made up. The fixed "now" of the fixtures is `2031-03-14T09:00:00Z`, so nothing depends on the day the code is run.
 

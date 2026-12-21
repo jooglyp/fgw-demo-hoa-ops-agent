@@ -334,7 +334,7 @@ wheels = [
 ]
 
 [[package]]
-name = "fgw-demo-approval-agent"
+name = "fgw-demo-hoa-ops-agent"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

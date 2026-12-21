@@ -1,4 +1,4 @@
-"""``python -m approval_agent.evalkit <command>``."""
+"""``python -m hoa_ops_agent.evalkit <command>``."""
 
 from __future__ import annotations
 
@@ -283,7 +283,7 @@ def cmd_review(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     _quiet()
-    parser = argparse.ArgumentParser(prog="python -m approval_agent.evalkit")
+    parser = argparse.ArgumentParser(prog="python -m hoa_ops_agent.evalkit")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("run", help="run a split and grade it")

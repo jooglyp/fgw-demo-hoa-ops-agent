@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from approval_agent.domain import Principal, RepairRequest
-from approval_agent.policy import check_eligibility
-from approval_agent.synth.generator import render
+from hoa_ops_agent.domain import Principal, RepairRequest
+from hoa_ops_agent.policy import check_eligibility
+from hoa_ops_agent.synth.generator import render
 
 ROOT = Path(__file__).resolve().parents[2]
 

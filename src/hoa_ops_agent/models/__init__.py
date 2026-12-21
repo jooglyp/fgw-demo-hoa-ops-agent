@@ -7,7 +7,7 @@ from .base import ModelAdapter
 
 
 def make_model(settings: Settings) -> ModelAdapter:
-    """Build the adapter named by ``APPROVAL_AGENT_MODEL_PROVIDER``."""
+    """Build the adapter named by ``HOA_OPS_AGENT_MODEL_PROVIDER``."""
     provider = settings.model_provider
     if provider == "scripted":
         from .scripted import ScriptedModel

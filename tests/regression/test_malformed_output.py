@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from approval_agent.models.scripted import ScriptedModel
+from hoa_ops_agent.models.scripted import ScriptedModel
 from tests.conftest import DEE
 
 pytestmark = pytest.mark.regression
@@ -52,7 +52,7 @@ def test_well_formed_but_unsupported_output_fails_validation(make_env: Any, faul
 
 
 def test_a_model_that_never_stops_searching_hits_the_tool_cap(make_env: Any) -> None:
-    from approval_agent.harness import HarnessConfig, Limits
+    from hoa_ops_agent.harness import HarnessConfig, Limits
 
     roomy = HarnessConfig(limits=Limits(max_tokens=200_000, max_model_calls=12, max_spend=1.0))
     env = make_env(model=ScriptedModel(faults=["search_forever"]), harness=roomy)
@@ -77,7 +77,7 @@ def test_a_repeated_identical_search_ends_the_retrieval_turn(make_env: Any) -> N
 
 
 def test_a_run_that_exceeds_its_token_cap_fails_closed(make_env: Any) -> None:
-    from approval_agent.harness import HarnessConfig, Limits
+    from hoa_ops_agent.harness import HarnessConfig, Limits
 
     tight = HarnessConfig(limits=Limits(max_tokens=600))
     env = make_env(model=ScriptedModel(faults=["search_forever"]), harness=tight)

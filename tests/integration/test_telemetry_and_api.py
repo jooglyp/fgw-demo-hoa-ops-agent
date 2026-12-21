@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-from approval_agent import telemetry
+from hoa_ops_agent import telemetry
 from tests.conftest import CY, DEE, DOME, Env
 
 SECRET_PHRASE = "zebra-umbrella-quartz"

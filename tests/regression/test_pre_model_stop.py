@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from approval_agent import telemetry
-from approval_agent.domain import Principal
+from hoa_ops_agent import telemetry
+from hoa_ops_agent.domain import Principal
 from tests.conftest import ANA, DEE, Env
 
 pytestmark = pytest.mark.regression

@@ -4,7 +4,7 @@ Synthetic data. Run on 2026-12-20 on one laptop with:
 
 ```bash
 make model-bootstrap
-HF_HUB_OFFLINE=1 uv run --extra local-model python -m approval_agent.evalkit ablate \
+HF_HUB_OFFLINE=1 uv run --extra local-model python -m hoa_ops_agent.evalkit ablate \
   --embedder fastembed --reranker fastembed --out var/ablation-real.json
 ```
 
