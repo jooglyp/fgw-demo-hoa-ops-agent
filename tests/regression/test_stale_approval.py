@@ -1,7 +1,7 @@
 """An approval is good for one proposal, one resource version and a limited time.
 
-Includes the trace the brief asks for: an outdated proposal is refused and a
-fresh review of the changed request succeeds.
+Includes one full trace: an outdated proposal is refused and a fresh review of
+the changed request succeeds.
 """
 
 from __future__ import annotations
