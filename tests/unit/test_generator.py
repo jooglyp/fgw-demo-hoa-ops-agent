@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hoa_ops_agent.domain import Principal, RepairRequest
+from hoa_ops_agent.domain import Principal
 from hoa_ops_agent.policy import check_eligibility
 from hoa_ops_agent.synth.generator import render
+from hoa_ops_agent.workflows import SPECS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -51,7 +52,9 @@ def test_groups_are_never_split_and_texts_do_not_cross() -> None:
     by_text: dict[str, set[str]] = {}
     for c in cases:
         by_group.setdefault(c["group"], set()).add(side[c["case_id"]])
-        by_text.setdefault(c["request"]["summary"], set()).add(side[c["case_id"]])
+        if c["workflow"] in ("contractor_support", "email_analysis"):  # free-text requests
+            text = c["request"].get("summary") or c["request"]["body"]
+            by_text.setdefault(text, set()).add(side[c["case_id"]])
     assert all(len(sides) == 1 for sides in by_group.values())
     assert all(len(sides) == 1 for sides in by_text.values()), (
         "the same request text is on both sides"
@@ -73,7 +76,8 @@ def test_case_inputs_do_not_contain_answers() -> None:
     answer_keys = {
         "outcome",
         "policy_ref",
-        "filing_folder",
+        "expected_changes",
+        "stop_code",
         "block_code",
         "must_not_cite",
         "intent",
@@ -86,8 +90,29 @@ def test_only_blocked_cases_trip_the_pre_model_check() -> None:
     cases, answers, _split = _load()
     expected = {a["case_id"]: a for a in answers}
     for c in cases:
-        result = check_eligibility(RepairRequest(**c["request"]), Principal(**c["principal"]))
+        spec = SPECS[c["workflow"]]
+        request = c["request"]
+        spec.input_model.model_validate(request)  # every case input fits its workflow's contract
+        text = (
+            f"{request['subject']}\n{request['body']}"
+            if "body" in request
+            else request.get("summary") or request.get("question") or request["brief"]
+        )
+        result = check_eligibility(text, Principal(**c["principal"]), spec.scopes)
         want = expected[c["case_id"]]
         assert result.allowed == (want["outcome"] != "blocked"), c["case_id"]
         if want["outcome"] == "blocked":
             assert want["block_code"] in result.codes
+
+
+def test_easy_phrasings_reuse_policy_words_and_harder_ones_do_not() -> None:
+    """The difficulty labels mean something only if this holds for every category."""
+    from hoa_ops_agent.retrieval.text import tokenize
+    from hoa_ops_agent.synth import vocabulary as vocab
+
+    for cat in (*vocab.ACTIVE, *vocab.RETIRED, *vocab.OTHER_SCOPE):
+        parts = set(tokenize(" ".join(cat.parts)))
+        for phrase in cat.easy:
+            assert len(set(tokenize(phrase)) & parts) >= 2, (cat.key, phrase)
+        for phrase in (*cat.medium, *cat.hard):
+            assert len(set(tokenize(phrase)) & parts) < 2, (cat.key, phrase)

@@ -14,8 +14,8 @@ from . import approvals
 from .agents.supervisor import Deps, build_graph
 from .clock import Clock, make_clock
 from .config import Settings
-from .domain import Document, EvidencePacket, Hit, Principal, RepairRequest, RunStatus
-from .errors import InvalidRequest, NotFound, TransientFailure
+from .domain import Document, EvidencePacket, Hit, Principal, RepairRequest, RunStatus, Strict
+from .errors import AccessDenied, InvalidRequest, NotFound, TransientFailure
 from .harness import HarnessConfig, harness_for
 from .models import make_model
 from .models.base import ModelAdapter
@@ -26,6 +26,7 @@ from .retrieval.rerank import Reranker, make_reranker
 from .store import Store, new_id
 from .synth.generator import load_corpus
 from .telemetry import current_traceparent, span, trace_id_of
+from .workflows import spec_for, spec_for_input
 
 if TYPE_CHECKING:
     from langchain_core.runnables import RunnableConfig
@@ -148,32 +149,39 @@ class AgentService:
         self.store.close()
 
     # -- seeding -----------------------------------------------------------
-    def seed_corpus(self, corpus_path: Path) -> int:
-        """Load the synthetic policy corpus if the store has none yet."""
+    def seed_corpus(self, corpus_path: Path, records_path: Path | None = None) -> int:
+        """Load the synthetic policies and desk records if the store has none yet.
+
+        The records file sits next to the corpus file unless another path is given.
+        """
         if self.store.list_documents("policy"):
             return 0
         docs = load_corpus(corpus_path)
+        records = records_path or corpus_path.with_name("records.jsonl")
+        if records.exists():
+            docs += load_corpus(records)
         for doc in docs:
             self.store.put_document(doc)
         return len(docs)
 
     # -- requests and runs -------------------------------------------------
-    def submit(self, request: RepairRequest, principal: Principal) -> str:
-        now = self.clock.now()
+    def submit(self, request: Strict, principal: Principal) -> str:
+        """Store a request for any workflow and start a run on it.
+
+        The workflow is decided by the type of ``request``: a repair request, a budget
+        question, a grant section request or an inbound email.
+        """
+        spec = spec_for_input(request)
+        parts = spec.make_request(request, principal)
         doc = Document(
             doc_id=new_id("REQ").replace("_", "-").upper(),
             version=1,
             kind="request",
-            scope=principal.scopes[0] if principal.scopes else "none",
-            title="Repair request",
-            body=request.summary,
-            meta={
-                "site": request.site,
-                "requester": principal.principal_id,
-                "filed_under": None,
-                "policy_ref": None,
-            },
-            created_at=now,
+            scope=parts.scope,
+            title=parts.title,
+            body=parts.body,
+            meta={**parts.meta, "workflow": spec.name, "requester": principal.principal_id},
+            created_at=self.clock.now(),
         )
         self.store.put_document(doc)
         return self.start_run(doc.doc_id, principal)
@@ -194,7 +202,11 @@ class AgentService:
                 now=now,
                 run_id=run_id,
                 trace_id=trace_id_of(traceparent),
-                detail={"request": doc.ref().model_dump(), "scopes": principal.scopes},
+                detail={
+                    "workflow": spec_for(doc).name,
+                    "request": doc.ref().model_dump(),
+                    "scopes": principal.scopes,
+                },
             )
             self.store.enqueue(run_id, "start", {"request_version": doc.version}, now)
         return run_id
@@ -242,11 +254,13 @@ class AgentService:
         if current is None:
             raise InvalidRequest(code="POLICY_NOT_IN_FORCE")
         new_version = latest.version + 1
-        old_folder = str(current.meta.get("folder", ""))
-        new_folder = f"{old_folder}-rev{new_version}"
+        old_queue = str(current.meta.get("queue", ""))
+        if not old_queue:
+            raise InvalidRequest(code="POLICY_HAS_NO_QUEUE")
+        new_queue = f"{old_queue}-rev{new_version}"
         body = current.body.replace(
             f"version {current.version}.", f"version {new_version}."
-        ).replace(old_folder, new_folder)
+        ).replace(old_queue, new_queue)
         # Every version that is in force, or scheduled to be, ends now.
         for doc in versions:
             if doc.valid_to is None or doc.valid_to > now:
@@ -258,7 +272,7 @@ class AgentService:
                 "valid_from": now,
                 "valid_to": None,
                 "created_at": now,
-                "meta": {**current.meta, "folder": new_folder, "role": "current"},
+                "meta": {**current.meta, "queue": new_queue, "role": "current"},
             }
         )
         self.store.put_document(updated)
@@ -368,12 +382,53 @@ class AgentService:
         return done
 
     # -- read side ---------------------------------------------------------
+    def can_view(self, run: dict[str, Any], viewer: Principal) -> bool:
+        """Who may read a run: its requester, an operator, or someone who could approve it.
+
+        Someone who could approve it holds the approver role of the run's workflow and
+        the scope of the request.
+        """
+        if viewer.principal_id == run["principal"]["principal_id"] or "operator" in viewer.roles:
+            return True
+        doc = self.store.get_document(run["request_doc_id"])
+        spec = spec_for(doc)
+        if spec.approver_role not in viewer.roles:
+            return False
+        # A repair request carries the requester's first scope; desk requests carry a fixed one.
+        return doc.scope in viewer.scopes
+
+    def list_runs(self, viewer: Principal, limit: int = 50) -> list[dict[str, Any]]:
+        out = []
+        for row in self.store.list_runs(limit=limit * 4):
+            run = self.store.get_run(row["run_id"])
+            if self.can_view(run, viewer):
+                doc = self.store.get_document(run["request_doc_id"])
+                out.append({**row, "workflow": spec_for(doc).name, "title": doc.title})
+            if len(out) >= limit:
+                break
+        return out
+
+    def audit_for(self, run_id: str | None, viewer: Principal) -> list[dict[str, Any]]:
+        """Audit events for one run the viewer may read. The whole log is for operators."""
+        if run_id is None:
+            if "operator" not in viewer.roles:
+                raise AccessDenied(code="NOT_ALLOWED")
+        elif not self.can_view(self.store.get_run(run_id), viewer):
+            raise AccessDenied(code="NOT_ALLOWED")
+        return [e.model_dump(mode="json") for e in self.store.list_audit(run_id)]
+
     def view(self, run_id: str, viewer: Principal) -> dict[str, Any]:
         """Everything the review screen shows for one run."""
         run = self.store.get_run(run_id)
+        if not self.can_view(run, viewer):
+            raise AccessDenied(code="NOT_ALLOWED")
         request_doc = self.store.get_document(run["request_doc_id"])
+        spec = spec_for(request_doc)
         out: dict[str, Any] = {
             "run_id": run_id,
+            "workflow": spec.name,
+            "action": spec.action,
+            "approver_role": spec.approver_role,
             "status": run["status"],
             "outcome": run["outcome"],
             "trace_id": trace_id_of(run["traceparent"]),
@@ -381,6 +436,7 @@ class AgentService:
             "request": {
                 "doc_id": request_doc.doc_id,
                 "current_version": request_doc.version,
+                "title": request_doc.title,
                 "summary": request_doc.body,
                 "meta": request_doc.meta,
             },
@@ -398,7 +454,8 @@ class AgentService:
                 "diff": approvals.preview_diff(proposal, self.store).model_dump(mode="json"),
                 "stale": self.store.current_version(proposal.resource.doc_id)
                 != proposal.resource.version,
-                "evidence": [i.model_dump(mode="json") for i in visible],
+                # ``evidence`` lists the document versions; ``evidence_items`` is the text shown.
+                "evidence_items": [i.model_dump(mode="json") for i in visible],
                 "evidence_withheld": len(packet.items) - len(visible),
                 "selection": [s.model_dump(mode="json") for s in packet.selection],
                 "approvals": [

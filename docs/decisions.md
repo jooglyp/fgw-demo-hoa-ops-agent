@@ -122,7 +122,7 @@ Raising the window was rejected because it hides the loop and makes every run sl
 | Expected policy in top 5 | 33 of 40 |
 | Time per run | median 29 s, 95th percentile 54 s |
 
-**Result.** Every draft failed validation with `MISSING_REQUIRED_CLAIM`. The prompt described the claim format and never said that a proposal needs both a `policy_applies` claim and a `filing_location` claim. The scripted stand-in always wrote both, so the offline tests could not show the gap.
+**Result.** Every draft failed validation with `MISSING_REQUIRED_CLAIM`. The prompt described the claim format and never said that a proposal needs both a `policy_applies` claim and a `contractor_queue` claim. The scripted stand-in always wrote both, so the offline tests could not show the gap.
 
 **Decision.** Prompt `proposal_v2` states the two required claims and the steps for deciding. The deterministic parts held: nothing invalid reached a reviewer.
 

@@ -2,6 +2,10 @@
 
     eligibility -> retrieve -> assemble -> write -> validate -> review -> execute
 
+The graph is the same for every workflow. A node asks the workflow registry
+for the part that differs: how evidence is gathered, which writer and draft
+contract apply, and how a draft is checked.
+
 Each arrow is a checkpoint. A run that stops (blocked, abstained, failed,
 rejected, refused) ends early. ``review`` pauses the run until a decision has
 been recorded; the run then continues in the same thread of checkpoints, in
@@ -23,14 +27,7 @@ from langgraph.types import interrupt
 from .. import approvals
 from ..clock import Clock
 from ..config import Settings
-from ..domain import (
-    EvidencePacket,
-    Hit,
-    Principal,
-    ProposalDraft,
-    RepairRequest,
-    RunStatus,
-)
+from ..domain import Document, EvidencePacket, Hit, Principal, RunStatus
 from ..errors import BudgetExceeded, ExecutionRefused, MalformedOutput, NotFound
 from ..harness import HarnessConfig, RunBudget
 from ..models.base import MeteredModel, ModelAdapter
@@ -38,6 +35,7 @@ from ..policy import check_eligibility
 from ..retrieval.packet import build_packet
 from ..store import Store
 from ..telemetry import set_attrs, span, trace_id_of
+from ..workflows import WorkflowSpec, contractor, spec_for
 from .proposal_writer import select_policy, write_proposal
 from .retrieval_specialist import run_retrieval
 
@@ -134,13 +132,19 @@ def build_graph(deps: Deps) -> StateGraph:
 
         return wrapped
 
+    def request_of(state: RunState) -> tuple[Document, WorkflowSpec]:
+        doc = store.get_document(state["request_doc_id"], state["request_version"])
+        return doc, spec_for(doc)
+
     def eligibility(state: RunState, budget: RunBudget) -> dict[str, Any]:
-        request = _request(store, state)
-        result = check_eligibility(request, Principal.model_validate(state["principal"]))
+        doc, spec = request_of(state)
+        result = check_eligibility(
+            spec.screened_text(doc), Principal.model_validate(state["principal"]), spec.scopes
+        )
         audit(
             state,
             "eligibility.checked",
-            {"allowed": result.allowed, "codes": list(result.codes)},
+            {"workflow": spec.name, "allowed": result.allowed, "codes": list(result.codes)},
             "policy",
         )
         update: dict[str, Any] = {
@@ -154,6 +158,25 @@ def build_graph(deps: Deps) -> StateGraph:
 
     def retrieve(state: RunState, budget: RunBudget) -> dict[str, Any]:
         principal = Principal.model_validate(state["principal"])
+        doc, spec = request_of(state)
+        if spec.gather is not None:
+            # Desk workflows read named records with ordinary code. No model is involved.
+            gathered = spec.gather(doc, principal, store, clock.now())
+            for _record in gathered.records:
+                budget.tool_call()
+            audit(
+                state,
+                "records.gathered",
+                {"records": list(gathered.records), "stop": gathered.stop},
+                "record_lookup",
+            )
+            if gathered.packet is None or not gathered.packet.items:
+                return {
+                    "hits": [],
+                    "status": RunStatus.ABSTAINED.value,
+                    "reason": gathered.stop or "NO_EVIDENCE_IN_FORCE_AND_IN_SCOPE",
+                }
+            return {"hits": [], "packet": gathered.packet.model_dump(mode="json")}
         token = store.create_session(
             principal, "retrieval_agent", state["run_id"], clock.now(), ttl_seconds=600
         )
@@ -163,7 +186,7 @@ def build_graph(deps: Deps) -> StateGraph:
                 budget,
                 gateway_url=deps.settings.gateway_url,
                 session_token=token,
-                request=_request(store, state),
+                request=contractor.as_input(doc),
                 prompt=deps.harness.retrieval_prompt,
             )
         finally:
@@ -178,8 +201,12 @@ def build_graph(deps: Deps) -> StateGraph:
 
     def assemble(state: RunState, budget: RunBudget) -> dict[str, Any]:
         principal = Principal.model_validate(state["principal"])
-        hits = [Hit.model_validate(h) for h in state.get("hits", [])]
-        packet = build_packet(hits, principal.scopes, clock.now(), deps.harness.packet)
+        if state.get("packet") is not None:
+            # A desk workflow built its packet from record lookups in the step before.
+            packet = EvidencePacket.model_validate(_need(state, "packet"))
+        else:
+            hits = [Hit.model_validate(h) for h in state.get("hits", [])]
+            packet = build_packet(hits, principal.scopes, clock.now(), deps.harness.packet)
         audit(
             state,
             "packet.assembled",
@@ -203,7 +230,20 @@ def build_graph(deps: Deps) -> StateGraph:
     def write(state: RunState, budget: RunBudget) -> dict[str, Any]:
         packet = EvidencePacket.model_validate(_need(state, "packet"))
         model = MeteredModel(deps.model, budget)
-        request = _request(store, state)
+        doc, spec = request_of(state)
+        if spec.write is not None:
+            draft, attempts = spec.write(model, doc, packet, deps.harness)
+            audit(
+                state,
+                "proposal.drafted",
+                {"workflow": spec.name, "outcome": _outcome(draft), "attempts": attempts},
+                "proposal_writer",
+            )
+            update: dict[str, Any] = {"draft": draft.model_dump(mode="json")}
+            if _outcome(draft) == "abstain":
+                update.update(status=RunStatus.ABSTAINED.value, reason="WRITER_DECLINED")
+            return update
+        request = contractor.as_input(doc)
         if deps.harness.writer_mode == "select_then_write":
             decision = select_policy(
                 model, request, packet, deps.harness.limits, deps.harness.select_prompt
@@ -234,10 +274,10 @@ def build_graph(deps: Deps) -> StateGraph:
         audit(
             state,
             "proposal.drafted",
-            {"outcome": draft.outcome, "attempts": attempts},
+            {"workflow": spec.name, "outcome": draft.outcome, "attempts": attempts},
             "proposal_writer",
         )
-        update: dict[str, Any] = {"draft": draft.model_dump(mode="json")}
+        update = {"draft": draft.model_dump(mode="json")}
         if draft.outcome == "abstain":
             update.update(status=RunStatus.ABSTAINED.value, reason="WRITER_DECLINED")
         return update
@@ -245,9 +285,10 @@ def build_graph(deps: Deps) -> StateGraph:
     def validate(state: RunState, budget: RunBudget) -> dict[str, Any]:
         principal = Principal.model_validate(state["principal"])
         packet = EvidencePacket.model_validate(_need(state, "packet"))
-        draft = ProposalDraft.model_validate(_need(state, "draft"))
+        doc, spec = request_of(state)
+        draft = spec.draft_model.model_validate(_need(state, "draft"))
         now = clock.now()
-        result = approvals.validate_draft(draft, packet, principal.scopes, now, store)
+        result = spec.validate(draft, packet, doc, principal.scopes, now, store)
         codes = [i.code for i in result.issues]
         audit(state, "proposal.validated", {"ok": result.ok, "issues": codes}, "validator")
         update: dict[str, Any] = {"validation": result.model_dump(mode="json")}
@@ -259,9 +300,16 @@ def build_graph(deps: Deps) -> StateGraph:
             return update
         existing = store.proposal_for_run(state["run_id"])
         if existing is None:
-            request_doc = store.get_document(state["request_doc_id"], state["request_version"])
             proposal = approvals.build_proposal(
-                state["run_id"], draft, packet, request_doc, f"model:{deps.model.model_id}", now
+                state["run_id"],
+                spec,
+                draft,
+                packet,
+                doc,
+                principal.scopes,
+                f"model:{deps.model.model_id}",
+                now,
+                store,
             )
             store.save_proposal(proposal, approvals.packet_to_json(packet))
         else:
@@ -344,7 +392,7 @@ def build_graph(deps: Deps) -> StateGraph:
     graph.add_node("execute", node("execute", execute))
     graph.add_edge(START, "eligibility")
     graph.add_conditional_edges("eligibility", stop_or("retrieve"), ["retrieve", END])
-    graph.add_edge("retrieve", "assemble")
+    graph.add_conditional_edges("retrieve", stop_or("assemble"), ["assemble", END])
     graph.add_conditional_edges("assemble", stop_or("write"), ["write", END])
     graph.add_conditional_edges("write", stop_or("validate"), ["validate", END])
     graph.add_conditional_edges("validate", stop_or("review"), ["review", END])
@@ -353,6 +401,5 @@ def build_graph(deps: Deps) -> StateGraph:
     return graph
 
 
-def _request(store: Store, state: RunState) -> RepairRequest:
-    doc = store.get_document(state["request_doc_id"], state["request_version"])
-    return RepairRequest(summary=doc.body, site=str(doc.meta.get("site", "unknown")))
+def _outcome(draft: Any) -> str:
+    return str(getattr(draft, "outcome", "abstain"))

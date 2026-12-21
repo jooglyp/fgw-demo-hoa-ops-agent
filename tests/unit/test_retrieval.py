@@ -19,7 +19,7 @@ DOCS = [p.doc for p in build_corpus()]
 
 def test_bm25_prefers_the_matching_text() -> None:
     bm25 = BM25(
-        ["dome drive motor stalls", "visitor walkway lamp flickers", "archive humidity sensor"]
+        ["gate operator motor stalls", "guest walkway lamp flickers", "clubhouse humidity sensor"]
     )
     scores = bm25.scores("lamp on the walkway")
     assert scores.index(max(scores)) == 1
@@ -45,24 +45,24 @@ def test_chunk_ids_are_stable_and_carry_the_chunking_tag() -> None:
 def test_scope_is_applied_before_ranking_in_every_mode(mode: str) -> None:
     index = CorpusIndex(DOCS, ChunkingConfig(), HashingEmbedder(), OverlapReranker())
     hits = index.search(
-        "exhibit display case hinge historic instrument brass tube",
-        ["facilities"],
+        "roof membrane seam parapet flashing outlet riser pond aerator",
+        ["common-areas"],
         10,
         SearchConfig(mode=mode),
     )
     assert hits, "the query should still match something in scope"
-    assert {h.scope for h in hits} == {"facilities"}
+    assert {h.scope for h in hits} == {"common-areas"}
     assert index.search("anything", [], 10, SearchConfig(mode=mode)) == []
 
 
-def test_sibling_expansion_adds_the_filing_section() -> None:
+def test_sibling_expansion_adds_the_contractor_section() -> None:
     index = CorpusIndex(DOCS, ChunkingConfig(), HashingEmbedder())
-    query = "The anemometer and the wind vane both stick."
-    plain = index.search(query, ["facilities"], 3, SearchConfig(mode="lexical", expand_docs=0))
-    expanded = index.search(query, ["facilities"], 3, SearchConfig(mode="lexical", expand_docs=3))
-    assert not any("in the folder" in h.text for h in plain)
+    query = "The curb inlet and the outfall pipe are both blocked."
+    plain = index.search(query, ["common-areas"], 3, SearchConfig(mode="lexical", expand_docs=0))
+    expanded = index.search(query, ["common-areas"], 3, SearchConfig(mode="lexical", expand_docs=3))
+    assert not any("to the contractor queue" in h.text for h in plain)
     assert {h.retriever for h in expanded} == {"lexical", "sibling"}
-    assert any("in the folder" in h.text for h in expanded)
+    assert any("to the contractor queue" in h.text for h in expanded)
     assert [h.rank for h in expanded] == list(range(1, len(expanded) + 1))
 
 
@@ -71,7 +71,7 @@ def _hit(chunk: str, rank: int, **kw: object) -> Hit:
         chunk_id=chunk,
         doc_id="POL-1",
         version=1,
-        scope="facilities",
+        scope="common-areas",
         title="t",
         text="x " * 40,
         valid_from=None,
@@ -90,14 +90,14 @@ def test_packet_records_a_reason_for_every_chunk() -> None:
         _hit("a", 1),
         _hit("b", 2, valid_to=now - timedelta(days=1)),
         _hit("c", 3, valid_from=now + timedelta(days=1)),
-        _hit("d", 4, scope="collections"),
+        _hit("d", 4, scope="reserve-projects"),
         _hit("a", 5),
         _hit("e", 6, score=0.01),
         _hit("f", 7),
         _hit("g", 8),
     ]
     packet = pk.build_packet(
-        hits, ["facilities"], now, pk.PacketConfig(budget_tokens=40, max_items=2, score_floor=0.5)
+        hits, ["common-areas"], now, pk.PacketConfig(budget_tokens=40, max_items=2, score_floor=0.5)
     )
     reasons = {(s.chunk_id, s.reason) for s in packet.selection}
     assert reasons == {
@@ -114,7 +114,7 @@ def test_packet_records_a_reason_for_every_chunk() -> None:
     assert packet.used_tokens <= packet.budget_tokens
     limited = pk.build_packet(
         [_hit("a", 1), _hit("f", 2), _hit("g", 3)],
-        ["facilities"],
+        ["common-areas"],
         now,
         pk.PacketConfig(budget_tokens=10_000, max_items=2),
     )

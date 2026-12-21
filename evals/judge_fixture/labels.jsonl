@@ -1,24 +1,24 @@
-{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the coolant pump.", "source": "authored_reference", "unit_key": "jf-01"}
+{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the circulation pump.", "source": "authored_reference", "unit_key": "jf-01"}
 {"failure_mode": "FM-CIT-02", "label": "fail", "note": "The cited text belongs to a different policy than the one the claim names.", "source": "authored_reference", "unit_key": "jf-02"}
-{"failure_mode": "FM-CIT-02", "label": "fail", "note": "Shutter panels are listed under does-not-apply.", "source": "authored_reference", "unit_key": "jf-03"}
-{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the hinge actuator and seizing; only the word endings differ.", "source": "authored_reference", "unit_key": "jf-04"}
+{"failure_mode": "FM-CIT-02", "label": "fail", "note": "Holiday banners are listed under does-not-apply.", "source": "authored_reference", "unit_key": "jf-03"}
+{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the gate closer and seizing; only the word endings differ.", "source": "authored_reference", "unit_key": "jf-04"}
 {"failure_mode": "FM-CIT-02", "label": "fail", "note": "Nothing in the cited text is about a piano.", "source": "authored_reference", "unit_key": "jf-05"}
 {"failure_mode": "FM-CIT-02", "label": "fail", "note": "The claim names version 3; the cited text is version 2.", "source": "authored_reference", "unit_key": "jf-06"}
-{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the bollard light.", "source": "authored_reference", "unit_key": "jf-07"}
+{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the lamp post.", "source": "authored_reference", "unit_key": "jf-07"}
 {"failure_mode": "FM-CIT-02", "label": "fail", "note": "No citation, so nothing supports the claim.", "source": "authored_reference", "unit_key": "jf-08"}
-{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the anemometer.", "source": "authored_reference", "unit_key": "jf-09"}
-{"failure_mode": "FM-CIT-02", "label": "fail", "note": "Reading room heaters are listed under does-not-apply.", "source": "authored_reference", "unit_key": "jf-10"}
-{"failure_mode": "FM-CIT-02", "label": "pass", "note": "A reader sees that unlit steps on the visitor route are a walkway lighting fault, although no word is shared.", "source": "authored_reference", "unit_key": "jf-11"}
-{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The folder is stated exactly.", "source": "authored_reference", "unit_key": "jf-12"}
-{"failure_mode": "FM-CIT-02", "label": "fail", "note": "The cited text names a different folder.", "source": "authored_reference", "unit_key": "jf-13"}
-{"failure_mode": "FM-CIT-02", "label": "fail", "note": "The claim stops at the parent folder; the policy requires the open subfolder.", "source": "authored_reference", "unit_key": "jf-14"}
-{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The folder is stated exactly.", "source": "authored_reference", "unit_key": "jf-15"}
-{"failure_mode": "FM-CIT-02", "label": "fail", "note": "The folder matches but the cited text is not from the policy the claim names.", "source": "authored_reference", "unit_key": "jf-16"}
+{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the irrigation controller.", "source": "authored_reference", "unit_key": "jf-09"}
+{"failure_mode": "FM-CIT-02", "label": "fail", "note": "Lobby ceiling fans are listed under does-not-apply.", "source": "authored_reference", "unit_key": "jf-10"}
+{"failure_mode": "FM-CIT-02", "label": "pass", "note": "A reader sees that an unlit kerb on the way to the clubhouse is a street lighting fault, although no word is shared.", "source": "authored_reference", "unit_key": "jf-11"}
+{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The contractor queue is stated exactly.", "source": "authored_reference", "unit_key": "jf-12"}
+{"failure_mode": "FM-CIT-02", "label": "fail", "note": "The cited text names a different queue.", "source": "authored_reference", "unit_key": "jf-13"}
+{"failure_mode": "FM-CIT-02", "label": "fail", "note": "The claim stops at the parent path; the policy names the open queue below it.", "source": "authored_reference", "unit_key": "jf-14"}
+{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The contractor queue is stated exactly.", "source": "authored_reference", "unit_key": "jf-15"}
+{"failure_mode": "FM-CIT-02", "label": "fail", "note": "The queue matches but the cited text is not from the policy the claim names.", "source": "authored_reference", "unit_key": "jf-16"}
 {"failure_mode": "FM-CIT-02", "label": "pass", "note": "24 hours is stated.", "source": "authored_reference", "unit_key": "jf-17"}
 {"failure_mode": "FM-CIT-02", "label": "fail", "note": "The cited text says 24 hours.", "source": "authored_reference", "unit_key": "jf-18"}
-{"failure_mode": "FM-CIT-02", "label": "fail", "note": "The number 24 appears only as a cost limit in credits.", "source": "authored_reference", "unit_key": "jf-19"}
+{"failure_mode": "FM-CIT-02", "label": "fail", "note": "The number 24 appears only as a spending limit in credits.", "source": "authored_reference", "unit_key": "jf-19"}
 {"failure_mode": "FM-CIT-02", "label": "pass", "note": "72 hours is stated.", "source": "authored_reference", "unit_key": "jf-20"}
 {"failure_mode": "FM-CIT-02", "label": "pass", "note": "8 hours is stated.", "source": "authored_reference", "unit_key": "jf-21"}
 {"failure_mode": "FM-CIT-02", "label": "fail", "note": "No citation.", "source": "authored_reference", "unit_key": "jf-22"}
-{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the conduit section and the fibre run.", "source": "authored_reference", "unit_key": "jf-23"}
+{"failure_mode": "FM-CIT-02", "label": "pass", "note": "The applies-to section names the fence panel and the top rail.", "source": "authored_reference", "unit_key": "jf-23"}
 {"failure_mode": "FM-CIT-02", "label": "fail", "note": "The cited text says 48 hours; the 2 in it is the version number.", "source": "authored_reference", "unit_key": "jf-24"}

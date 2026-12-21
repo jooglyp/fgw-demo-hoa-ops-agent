@@ -13,11 +13,33 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-TASK_SCHEMA_VERSION = "task/1"
-OUTPUT_CONTRACT_VERSION = "proposal-draft/1"
+TASK_SCHEMA_VERSION = "task/2"
+OUTPUT_CONTRACT_VERSION = "proposal-draft/2"
 
-ClaimKind = Literal["policy_applies", "filing_location", "response_window"]
-CLAIM_KINDS: tuple[str, ...] = ("policy_applies", "filing_location", "response_window")
+Workflow = Literal["contractor_support", "financial_analysis", "grant_writing", "email_analysis"]
+WORKFLOWS: tuple[str, ...] = (
+    "contractor_support",
+    "financial_analysis",
+    "grant_writing",
+    "email_analysis",
+)
+
+ClaimKind = Literal[
+    "policy_applies",
+    "contractor_queue",
+    "response_window",
+    "variance_note",
+    "grant_fact",
+    "email_category",
+]
+CLAIM_KINDS: tuple[str, ...] = (
+    "policy_applies",
+    "contractor_queue",
+    "response_window",
+    "variance_note",
+    "grant_fact",
+    "email_category",
+)
 
 
 class Strict(BaseModel):
@@ -40,7 +62,7 @@ class DocRef(Strict):
 class Document(Strict):
     doc_id: str
     version: int
-    kind: Literal["policy", "request"]
+    kind: Literal["policy", "request", "record"]  # record: ledger, fact sheet, programme, rules
     scope: str
     title: str
     body: str
@@ -54,10 +76,34 @@ class Document(Strict):
 
 
 class RepairRequest(Strict):
-    """Task input, schema ``task/1``. The requester and their scopes come from the session."""
+    """Contractor support input. The requester and their scopes come from the session."""
 
     summary: str = Field(min_length=1, max_length=2000)
     site: str = Field(min_length=1, max_length=80)
+
+
+class VarianceQuestion(Strict):
+    """Financial analysis input: one budget line in one accounting period."""
+
+    period: str = Field(pattern=r"^\d{4}-\d{2}$")
+    category: str = Field(min_length=1, max_length=60, pattern=r"^[a-z0-9\-]+$")
+    question: str = Field(default="Is this line over budget?", min_length=1, max_length=500)
+
+
+class GrantSectionRequest(Strict):
+    """Grant writing input: draft the need statement for one project and one programme."""
+
+    program_id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Z0-9\-]+$")
+    project_id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Z0-9\-]+$")
+    brief: str = Field(default="Draft the need statement.", min_length=1, max_length=500)
+
+
+class InboundEmail(Strict):
+    """Email analysis input. Synthetic messages only; senders use example.org addresses."""
+
+    sender: str = Field(min_length=3, max_length=120)
+    subject: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=3000)
 
 
 class RunStatus(StrEnum):
@@ -134,27 +180,69 @@ class Claim(Strict):
 
 
 class ProposalDraft(Strict):
-    """What the proposal writer may emit, contract ``proposal-draft/1``.
+    """What the contractor-support writer may emit, contract ``proposal-draft/2``.
 
     The draft can only describe a proposed change or decline. It has no field
-    for approval or execution.
+    for approval or execution. The other workflows have their own draft
+    contracts with the same property.
     """
 
     outcome: Literal["propose", "abstain"]
     abstain_reason: str | None = Field(default=None, max_length=300)
     policy_ref: DocRef | None = None
-    filing_folder: str | None = Field(default=None, max_length=200)
+    work_order_queue: str | None = Field(default=None, max_length=200)
     claims: list[Claim] = Field(default_factory=list, max_length=3)
 
 
+class VarianceNoteDraft(Strict):
+    """Financial analysis draft. Code computes the figures and the flag; the model words the note."""
+
+    outcome: Literal["propose", "abstain"]
+    abstain_reason: str | None = Field(default=None, max_length=300)
+    flag: str | None = Field(default=None, max_length=40)
+    note: str | None = Field(default=None, max_length=600)
+    citations: list[Citation] = Field(default_factory=list, max_length=4)
+
+
+class CitedSentence(Strict):
+    text: str = Field(min_length=1, max_length=400)
+    citations: list[Citation] = Field(default_factory=list, max_length=3)
+
+
+class GrantSectionDraft(Strict):
+    """Grant writing draft: a requested amount and a short section, one cited sentence per item."""
+
+    outcome: Literal["propose", "abstain"]
+    abstain_reason: str | None = Field(default=None, max_length=300)
+    requested_amount: int | None = Field(default=None, ge=0)
+    sentences: list[CitedSentence] = Field(default_factory=list, max_length=6)
+
+
+class EmailTriageDraft(Strict):
+    """Email analysis draft: a category from the routing rules and a quote that supports it."""
+
+    outcome: Literal["propose", "abstain"]
+    abstain_reason: str | None = Field(default=None, max_length=300)
+    category: str | None = Field(default=None, max_length=40)
+    quote: str | None = Field(default=None, max_length=300)
+
+
 class Proposal(Strict):
+    """A proposed change to one resource. The same shape for every workflow.
+
+    ``changes`` are the fields approval would set on the resource. ``evidence``
+    lists the document versions the proposal rests on; the executor refuses if
+    one of them is no longer current.
+    """
+
     proposal_id: str
     run_id: str
     proposer: str
-    action: Literal["file_request"] = "file_request"
+    workflow: Workflow = "contractor_support"
+    action: str
     resource: DocRef  # the request document and the version the proposal was written against
-    policy_ref: DocRef
-    filing_folder: str
+    changes: dict[str, str]
+    evidence: list[DocRef]
     claims: list[Claim]
     packet_id: str
     created_at: datetime
@@ -162,10 +250,11 @@ class Proposal(Strict):
     def digest(self) -> str:
         """Digest of the fields a reviewer approves. Any change gives a new digest."""
         payload = {
+            "workflow": self.workflow,
             "action": self.action,
             "resource": self.resource.model_dump(),
-            "policy_ref": self.policy_ref.model_dump(),
-            "filing_folder": self.filing_folder,
+            "changes": self.changes,
+            "evidence": [e.model_dump() for e in self.evidence],
             "claims": [c.model_dump() for c in self.claims],
         }
         blob = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()

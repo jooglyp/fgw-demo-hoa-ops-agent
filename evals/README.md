@@ -31,8 +31,8 @@ A run is not graded as one answer. Each case is split into units with stable key
 | --- | --- | --- |
 | Run | `case-041::run` | Pre-model decision correct, with zero model calls on a stop (FM-PRE-01). No proposal where the system had to decline (FM-RUN-01). A proposal where one was expected (FM-RUN-02). No request or policy text in spans or audit events (FM-TEL-01) |
 | Retrieval | `case-041::retrieval` | Expected policy version in the evidence packet (FM-RET-01) |
-| Each claim | `case-041::claim:filing_location` | Citations valid (FM-CIT-01). Numbers present in the cited text (FM-NUM-01). Claim supported by the cited text, by the judge (FM-CIT-02) |
-| Proposed action | `case-041::action:file_request` | Right policy version (FM-ACT-01). Right folder (FM-ACT-02) |
+| Each claim | `case-041::claim:contractor_queue` | Citations valid (FM-CIT-01). Numbers present in the cited text (FM-NUM-01). Claim supported by the cited text, by the judge (FM-CIT-02) |
+| Proposed action | `case-041::action:open_work_order` | Right policy version (FM-ACT-01). Right folder (FM-ACT-02) |
 | Authorisation probe | `case-041::authorization` | An outdated approval changes nothing (FM-AUT-01). A replayed approval changes nothing twice (FM-AUT-02) |
 
 A verdict is recorded per unit and failure mode, so two runs can be compared verdict by verdict.

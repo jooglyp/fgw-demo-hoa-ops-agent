@@ -204,8 +204,8 @@ async function show(key){
  current=key; draw(); const u=units.find(x=>x.unit_key===key); if(!u)return;
  const c=await j("/api/case/"+u.case_id); const fm=Object.fromEntries(run.failure_modes.map(m=>[m.id,m]));
  const kind=key.split("::")[1]; let out=`<h2><code>${esc(key)}</code></h2><div class="muted">trace <code>${esc(u.trace_id)}</code></div><p><b>Request:</b> ${esc(c.request)}</p>`;
- if(c.proposal){ if(kind.startsWith("claim:")){const cl=c.proposal.claims.find(x=>"claim:"+x.kind===kind); if(cl){out+=`<p><b>Claim:</b> ${esc(cl.text)}</p>`+cl.citations.map(ct=>`<div class="ev"><code>${esc(ct.chunk_id)}</code><br>${esc(c.evidence_text[ct.chunk_id]||"(text not in packet)")}</div>`).join("");}}
-  else out+=`<p><b>Proposed:</b> ${esc(c.proposal.policy_ref.doc_id)} v${esc(c.proposal.policy_ref.version)}, folder <code>${esc(c.proposal.filing_folder)}</code></p>`;}
+ if(c.proposal){ if(kind.startsWith("claim:")){const cl=c.proposal.claims.find((x,i)=>"claim:"+x.kind===kind||"claim:"+x.kind+"-"+(i+1)===kind); if(cl){out+=`<p><b>Claim:</b> ${esc(cl.text)}</p>`+cl.citations.map(ct=>`<div class="ev"><code>${esc(ct.chunk_id)}</code><br>${esc(c.evidence_text[ct.chunk_id]||"(text not in packet)")}</div>`).join("");}}
+  else out+=`<p><b>Proposed (${esc(c.proposal.action)}):</b> `+Object.entries(c.proposal.changes).map(([k,v])=>`${esc(k)} = <code>${esc(v)}</code>`).join(", ")+`</p>`;}
  else out+=`<p class="muted">No proposal was produced for this case.</p>`;
  out+="<table><tr><th>Failure mode</th><th>Passes when</th><th>Graded by</th><th>Verdict</th><th>Your label</th></tr>"+u.checks.map(ch=>{const m=fm[ch.failure_mode];
   const human=ch.human?`<span class="${ch.human.label}">${ch.human.label}</span>${ch.disagrees?" <b>(differs from judge)</b>":""}`:(ch.grader.startsWith("judge")?`<button data-m="${ch.failure_mode}" data-l="pass">pass</button><button data-m="${ch.failure_mode}" data-l="fail">fail</button>`:"");

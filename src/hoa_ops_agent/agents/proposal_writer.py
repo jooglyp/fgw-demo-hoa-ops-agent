@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from ..domain import DocRef, EvidencePacket, ProposalDraft, RepairRequest
 from ..errors import MalformedOutput
@@ -35,42 +35,34 @@ def _extract_json(text: str) -> str:
     return text[start : end + 1] if start != -1 and end > start else text
 
 
-def write_proposal(
+def structured_draft[T: BaseModel](
     model: ModelAdapter,
-    request: RepairRequest,
-    packet: EvidencePacket,
+    *,
+    role: str,
+    prompt: str,
+    payload: dict[str, Any],
+    contract: type[T],
     limits: Limits,
-    prompt: str = "proposal_v1",
-) -> tuple[ProposalDraft, int]:
-    """Return the draft and how many attempts it took."""
-    payload = json.dumps(
-        {
-            "request": {"summary": request.summary, "site": request.site},
-            "evidence": [
-                {
-                    "chunk_id": i.chunk_id,
-                    "doc_id": i.doc_id,
-                    "version": i.version,
-                    "title": i.title,
-                    "text": i.text,
-                }
-                for i in packet.items
-            ],
-        }
-    )
-    messages: list[dict[str, str]] = [{"role": "user", "content": payload}]
-    schema = ProposalDraft.model_json_schema()
+    max_tokens: int = 700,
+) -> tuple[T, int]:
+    """Ask for one JSON object that parses as ``contract``. Returns it and the attempts used.
+
+    A reply that does not parse is retried up to ``limits.max_output_retries`` times.
+    After that the call raises ``MalformedOutput`` and the run fails with no proposal.
+    """
+    messages: list[dict[str, str]] = [{"role": "user", "content": json.dumps(payload)}]
+    schema = contract.model_json_schema()
     last_error = "UNKNOWN"
     for attempt in range(1, limits.max_output_retries + 2):
         turn = model.chat(
-            role="proposal",
+            role=role,
             system=load_prompt(prompt),
             messages=messages,
             json_schema=schema,
-            max_tokens=700,
+            max_tokens=max_tokens,
         )
         try:
-            return ProposalDraft.model_validate(json.loads(_extract_json(turn.text))), attempt
+            return contract.model_validate(json.loads(_extract_json(turn.text))), attempt
         except json.JSONDecodeError:
             last_error = "NOT_JSON"
         except ValidationError:
@@ -85,6 +77,40 @@ def write_proposal(
             },
         ]
     raise MalformedOutput(code=f"MALFORMED_OUTPUT_{last_error}")
+
+
+def evidence_payload(packet: EvidencePacket) -> list[dict[str, Any]]:
+    return [
+        {
+            "chunk_id": i.chunk_id,
+            "doc_id": i.doc_id,
+            "version": i.version,
+            "title": i.title,
+            "text": i.text,
+        }
+        for i in packet.items
+    ]
+
+
+def write_proposal(
+    model: ModelAdapter,
+    request: RepairRequest,
+    packet: EvidencePacket,
+    limits: Limits,
+    prompt: str = "proposal_v1",
+) -> tuple[ProposalDraft, int]:
+    """Return the draft and how many attempts it took."""
+    return structured_draft(
+        model,
+        role="proposal",
+        prompt=prompt,
+        payload={
+            "request": {"summary": request.summary, "site": request.site},
+            "evidence": evidence_payload(packet),
+        },
+        contract=ProposalDraft,
+        limits=limits,
+    )
 
 
 # -- optional coverage decision before the writer ------------------------------------------

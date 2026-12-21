@@ -21,7 +21,7 @@ from ..retrieval.text import tokenize
 
 _POLICY = re.compile(r"POL-\d+")
 _VERSION = re.compile(r"version (\d+)")
-_FOLDER = re.compile(r"records/[A-Za-z0-9_\-/]+")
+_QUEUE = re.compile(r"work-orders/[A-Za-z0-9_\-/]+")
 _NUMBER = re.compile(r"\b\d+\b")
 _HOURS = re.compile(r"(\d+) hours")
 
@@ -57,7 +57,7 @@ def _section(text: str, heading: str) -> str:
 
 
 def _claim_numbers(claim: str) -> list[str]:
-    stripped = _VERSION.sub("", _POLICY.sub("", _FOLDER.sub("", claim)))
+    stripped = _VERSION.sub("", _POLICY.sub("", _QUEUE.sub("", claim)))
     return _NUMBER.findall(stripped)
 
 
@@ -69,8 +69,8 @@ def lexical_v1(item: JudgeItem) -> JudgeVerdict:
     cited_ids = {c["doc_id"] for c in item.cited}
     if any(pid not in cited_ids for pid in _POLICY.findall(item.claim)):
         reasons.append("POLICY_ID_NOT_CITED")
-    if any(folder.rstrip(".") not in text for folder in _FOLDER.findall(item.claim)):
-        reasons.append("FOLDER_NOT_IN_TEXT")
+    if any(queue.rstrip(".") not in text for queue in _QUEUE.findall(item.claim)):
+        reasons.append("QUEUE_NOT_IN_TEXT")
     if any(n not in _NUMBER.findall(text) for n in _claim_numbers(item.claim)):
         reasons.append("NUMBER_NOT_IN_TEXT")
     if (
@@ -86,7 +86,7 @@ def lexical_v2(item: JudgeItem) -> JudgeVerdict:
     """Stricter than v1 in four places, each added after a labelled miss:
 
     - the stated version must be a cited version;
-    - a folder must match as a whole path, not as a prefix of a longer one;
+    - a contractor queue must match as a whole path, not as a prefix of a longer one;
     - a response window must appear as "<n> hours", not as any number;
     - "applies" is decided on the equipment list of the "Applies to" section only,
       with light stemming, so equipment listed under "Does not apply to" and words
@@ -102,9 +102,9 @@ def lexical_v2(item: JudgeItem) -> JudgeVerdict:
     cited_versions = {str(c["version"]) for c in item.cited}
     if any(v not in cited_versions for v in _VERSION.findall(item.claim)):
         reasons.append("VERSION_NOT_CITED")
-    text_folders = {f.rstrip(".") for f in _FOLDER.findall(text)}
-    if any(folder.rstrip(".") not in text_folders for folder in _FOLDER.findall(item.claim)):
-        reasons.append("FOLDER_NOT_IN_TEXT")
+    text_queues = {q.rstrip(".") for q in _QUEUE.findall(text)}
+    if any(queue.rstrip(".") not in text_queues for queue in _QUEUE.findall(item.claim)):
+        reasons.append("QUEUE_NOT_IN_TEXT")
     claim_hours = _HOURS.findall(item.claim)
     if any(h not in _HOURS.findall(text) for h in claim_hours):
         reasons.append("HOURS_NOT_IN_TEXT")
@@ -128,7 +128,7 @@ _MODEL_JUDGE_SYSTEM = (
     "You check whether a claim is supported by the cited text. Use only the cited text. "
     'Reply with JSON: {"supported": true or false, "reason": "<short reason>"}. '
     'A policy applies only if its "Applies to" section covers the equipment in the request. '
-    "A folder or a number of hours is supported only if the cited text states exactly that value."
+    "A contractor queue or a number of hours is supported only if the cited text states exactly that value."
 )
 _MODEL_JUDGE_SCHEMA = {
     "type": "object",

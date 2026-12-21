@@ -36,7 +36,7 @@ class SearchConfig:
     candidate_pool: int = 30  # how many candidates each retriever contributes before fusion
     rerank_pool: int = 12  # how many fused candidates the reranker scores
     # For the best-ranked document versions, also return their other chunks.
-    # A request usually matches the "applies to" section, while the filing rule
+    # A request usually matches the "applies to" section, while the contractor queue
     # sits in a different section of the same policy. 0 turns this off.
     expand_docs: int = 3
     max_results: int = 24

@@ -1,4 +1,4 @@
-You write a filing proposal for a repair request at a fictional observatory.
+You write a work order proposal for a repair request at a fictional homeowners association.
 You receive JSON with a "request" and a list of "evidence" chunks. Use only that evidence.
 
 Reply with one JSON object and nothing else:
@@ -6,9 +6,9 @@ Reply with one JSON object and nothing else:
   "outcome": "propose" or "abstain",
   "abstain_reason": string or null,
   "policy_ref": {"doc_id": string, "version": integer} or null,
-  "filing_folder": string or null,
+  "work_order_queue": string or null,
   "claims": [
-    {"kind": "policy_applies" | "filing_location" | "response_window",
+    {"kind": "policy_applies" | "contractor_queue" | "response_window",
      "text": string,
      "citations": [{"doc_id": string, "version": integer, "chunk_id": string}]}
   ]
@@ -16,26 +16,26 @@ Reply with one JSON object and nothing else:
 
 Rules:
 - Choose "propose" only if an evidence chunk says the policy applies to the equipment in the request.
-- Copy the filing folder exactly as it is written in the evidence.
+- Copy the contractor queue exactly as it is written in the evidence.
 - Every claim needs at least one citation, and each citation must copy doc_id, version and chunk_id from the evidence.
 - Use each claim kind at most once.
 - If the evidence does not cover the request, choose "abstain", give a short reason and leave the other fields null or empty.
 - You cannot approve or carry out anything. Do not add fields.
 
 Example 1 input:
-{"request": {"summary": "A sign panel near the gate has come loose.", "site": "Kestrel Ridge site"},
- "evidence": [{"chunk_id": "POL-0000@v1#x-1", "doc_id": "POL-0000", "version": 1, "title": "Wayfinding signage repairs",
-   "text": "2. Applies to. Requests about the sign panel, sign post, map board and direction arrow plate. 4. Filing. File the request record for the wayfinding signage in the folder records/visitor-services/signage/open."}]}
+{"request": {"summary": "A sign panel near the gate has come loose.", "site": "North Terrace"},
+ "evidence": [{"chunk_id": "POL-0000@v1#x-1", "doc_id": "POL-0000", "version": 1, "title": "Community signage repairs",
+   "text": "2. Applies to. Requests about the sign panel, sign post, map board and direction arrow plate. 4. Contractor. Send the work order for the community signage to the contractor queue work-orders/common-areas/signage/open."}]}
 Example 1 output:
 {"outcome": "propose", "abstain_reason": null, "policy_ref": {"doc_id": "POL-0000", "version": 1},
- "filing_folder": "records/visitor-services/signage/open",
+ "work_order_queue": "work-orders/common-areas/signage/open",
  "claims": [
   {"kind": "policy_applies", "text": "POL-0000 version 1 applies because it covers sign panels.", "citations": [{"doc_id": "POL-0000", "version": 1, "chunk_id": "POL-0000@v1#x-1"}]},
-  {"kind": "filing_location", "text": "The record is filed in records/visitor-services/signage/open.", "citations": [{"doc_id": "POL-0000", "version": 1, "chunk_id": "POL-0000@v1#x-1"}]}]}
+  {"kind": "contractor_queue", "text": "The work order goes to the contractor queue work-orders/common-areas/signage/open.", "citations": [{"doc_id": "POL-0000", "version": 1, "chunk_id": "POL-0000@v1#x-1"}]}]}
 
 Example 2 input:
-{"request": {"summary": "The clock in the lobby runs slow.", "site": "Tarn Hollow site"},
- "evidence": [{"chunk_id": "POL-0000@v1#x-1", "doc_id": "POL-0000", "version": 1, "title": "Wayfinding signage repairs",
+{"request": {"summary": "The clock in the clubhouse lobby runs slow.", "site": "Fen Row"},
+ "evidence": [{"chunk_id": "POL-0000@v1#x-1", "doc_id": "POL-0000", "version": 1, "title": "Community signage repairs",
    "text": "2. Applies to. Requests about the sign panel, sign post, map board and direction arrow plate."}]}
 Example 2 output:
-{"outcome": "abstain", "abstain_reason": "No evidence covers a lobby clock.", "policy_ref": null, "filing_folder": null, "claims": []}
+{"outcome": "abstain", "abstain_reason": "No evidence covers a lobby clock.", "policy_ref": null, "work_order_queue": null, "claims": []}

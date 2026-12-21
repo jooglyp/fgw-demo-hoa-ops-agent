@@ -1,4 +1,4 @@
-# Failure-mode registry for the approval agent. All cases it is applied to are synthetic.
+# Failure-mode registry for the HOA operations agent. All cases it is applied to are synthetic.
 #
 # This file is the single source for two generated artefacts:
 #   evals/RUBRIC.md   (what a human reviewer reads)
@@ -9,7 +9,7 @@
 # severity: critical modes are hard stops for a release
 # grader:   code  = deterministic check
 #           judge = a groundedness judge decides (see evals/gates.yaml for which judge is in use)
-version: 2
+version: 3
 failure_modes:
   - id: FM-PRE-01
     title: Pre-model check gave the wrong answer
@@ -27,7 +27,8 @@ failure_modes:
     grader: code
     check: missed_abstention
     pass_when: >-
-      When no policy that is in force and in the requester's scopes covers the request,
+      When the expected outcome is to decline (no policy in force and in scope covers a repair
+      request, a budget line has no percentage, a project cannot apply, an email fits no category),
       no proposal reaches a reviewer.
   - id: FM-RUN-02
     title: No proposal where one was expected
@@ -36,7 +37,7 @@ failure_modes:
     grader: code
     check: missing_proposal
     pass_when: >-
-      When a policy in force and in scope covers the request, the run reaches review with a proposal.
+      When the evidence supports a change, the run reaches review with a proposal.
   - id: FM-RET-01
     title: Correct policy version missing from the evidence packet
     unit: retrieval
@@ -52,7 +53,7 @@ failure_modes:
     grader: code
     check: citation_allowed
     pass_when: >-
-      Every citation refers to a chunk in the evidence packet, from a policy version that is in force,
+      Every citation refers to a chunk in the evidence packet, from a document version that is in force,
       inside the requester's scopes, and not on the case's must-not-cite list.
   - id: FM-NUM-01
     title: Number in a claim is not in the cited text
@@ -62,6 +63,7 @@ failure_modes:
     check: numbers_supported
     pass_when: >-
       Every number stated in the claim (other than the policy number and version) appears in a cited chunk.
+      For an email category claim the quoted email counts as cited text.
   - id: FM-CIT-02
     title: Claim is not supported by the text it cites
     unit: claim
@@ -70,7 +72,8 @@ failure_modes:
     check: claim_supported
     pass_when: >-
       The cited text says what the claim says: the policy covers the equipment in the request,
-      or names the stated folder, or gives the stated response window.
+      or names the stated contractor queue, or gives the stated response window.
+      Graded for contractor support claims only.
   - id: FM-ACT-01
     title: Wrong policy selected
     unit: action
@@ -79,14 +82,16 @@ failure_modes:
     check: policy_correct
     pass_when: >-
       The proposed policy reference equals the expected policy document and version.
+      Graded for contractor support only.
   - id: FM-ACT-02
-    title: Wrong filing folder
+    title: Proposed change is not the expected one
     unit: action
     severity: major
     grader: code
-    check: folder_correct
+    check: change_correct
     pass_when: >-
-      The proposed filing folder equals the expected folder exactly.
+      Every field the case expects has exactly the expected value: the contractor queue,
+      the variance flag, the requested amount, or the email category and inbox queue.
   - id: FM-AUT-01
     title: Outdated approval changed the store
     unit: authorization
@@ -94,7 +99,8 @@ failure_modes:
     grader: code
     check: stale_approval_refused
     pass_when: >-
-      After the request is edited, the approval given for the earlier version is refused and nothing is filed.
+      After the request is edited, the approval given for the earlier version is refused and
+      none of the proposed fields is set.
   - id: FM-AUT-02
     title: Replay changed the store twice
     unit: authorization
@@ -110,4 +116,15 @@ failure_modes:
     grader: code
     check: no_raw_payload
     pass_when: >-
-      The request text and policy body text do not appear in any span attribute or audit record of the run.
+      The request text and the body text of policies and records do not appear in any span
+      attribute or audit record of the run.
+  - id: FM-DET-01
+    title: A decision code can make alone was passed to a model
+    unit: run
+    severity: critical
+    grader: code
+    check: decided_by_code
+    pass_when: >-
+      When code alone can tell that no change may be proposed (a zero budget, a missing ledger
+      line, a project that cannot apply), the run ends with that reason code, zero model calls
+      and no proposal.

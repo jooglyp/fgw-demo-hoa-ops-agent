@@ -14,7 +14,7 @@ from hoa_ops_agent.errors import AccessDenied, InvalidRequest
 from hoa_ops_agent.tools import REGISTRY, AgentToolAdapter, CliToolAdapter, ToolContext
 from tests.conftest import ANA, BO, CY, Env
 
-OTHER_SCOPE_QUERY = "exhibit display case hinge and case light strip"
+OTHER_SCOPE_QUERY = "roof membrane seam and parapet flashing on the clubhouse"
 
 
 def _ctx(env: Env, who: Any, role: str) -> ToolContext:
@@ -59,7 +59,7 @@ def _session(env: Env, who: Any, role: str = "retrieval_agent") -> str:
 
 def test_gateway_lists_only_the_read_only_retrieval_tools(env: Env) -> None:
     _err, _payload, names = _mcp(
-        env, _session(env, ANA), "search_documents", {"query": "dome drive"}
+        env, _session(env, ANA), "search_documents", {"query": "entry gate operator"}
     )
     assert sorted(names) == ["get_document", "search_documents"]
     assert sorted(names) == sorted(
@@ -68,7 +68,7 @@ def test_gateway_lists_only_the_read_only_retrieval_tools(env: Env) -> None:
 
 
 def test_scope_comes_from_the_session_on_every_adapter(env: Env) -> None:
-    for who, expected in ((ANA, {"facilities"}), (BO, {"visitor-services"})):
+    for who, expected in ((ANA, {"common-areas"}), (BO, {"amenities"})):
         is_error, payload, _ = _mcp(
             env, _session(env, who), "search_documents", {"query": OTHER_SCOPE_QUERY, "k": 10}
         )
@@ -81,11 +81,11 @@ def test_scope_comes_from_the_session_on_every_adapter(env: Env) -> None:
     cli = CliToolAdapter(_ctx(env, ANA, "operator")).call(
         "search_documents", {"query": OTHER_SCOPE_QUERY, "k": 10}
     )
-    assert {h["scope"] for h in cli["hits"]} <= {"facilities"}
+    assert {h["scope"] for h in cli["hits"]} <= {"common-areas"}
 
 
 def test_a_scope_argument_is_rejected_everywhere(env: Env) -> None:
-    bad = {"query": "dome", "scopes": ["collections"]}
+    bad = {"query": "gate", "scopes": ["reserve-projects"]}
     is_error, _payload, _ = _mcp(env, _session(env, ANA), "search_documents", bad)
     assert is_error
     with pytest.raises(InvalidRequest):
@@ -95,7 +95,7 @@ def test_a_scope_argument_is_rejected_everywhere(env: Env) -> None:
 
 
 def test_result_cap_is_the_same_everywhere(env: Env) -> None:
-    too_many = {"query": "dome", "k": 11}
+    too_many = {"query": "gate", "k": 11}
     assert _mcp(env, _session(env, ANA), "search_documents", too_many)[0] is True
     with pytest.raises(InvalidRequest):
         AgentToolAdapter(_ctx(env, ANA, "retrieval_agent")).call("search_documents", too_many)
@@ -104,7 +104,9 @@ def test_result_cap_is_the_same_everywhere(env: Env) -> None:
 
 
 def test_get_document_hides_other_scopes_on_every_adapter(env: Env) -> None:
-    other = next(d for d in env.service.store.list_documents("policy") if d.scope == "collections")
+    other = next(
+        d for d in env.service.store.list_documents("policy") if d.scope == "reserve-projects"
+    )
     args = {"doc_id": other.doc_id, "version": other.version}
     assert _mcp(env, _session(env, ANA), "get_document", args)[0] is True
     with pytest.raises(AccessDenied):
@@ -114,7 +116,7 @@ def test_get_document_hides_other_scopes_on_every_adapter(env: Env) -> None:
 
 
 def test_gateway_refuses_missing_invalid_expired_and_wrong_role_sessions(env: Env) -> None:
-    args = {"query": "dome drive"}
+    args = {"query": "entry gate operator"}
     assert _mcp(env, None, "search_documents", args)[0] is True
     assert _mcp(env, "not-a-session", "search_documents", args)[0] is True
     assert _mcp(env, _session(env, CY, role="reviewer"), "search_documents", args)[0] is True
@@ -157,11 +159,11 @@ def test_reviewer_decision_through_the_cli_adapter_uses_the_caller_identity(env:
                 "run_id": run_id,
                 "action": "approve",
                 "proposal_digest": preview["proposal_digest"],
-                "reviewer": "ops-dee",
+                "reviewer": "board-dee",
             },
         )
     out = reviewer.call(
         "record_decision",
         {"run_id": run_id, "action": "approve", "proposal_digest": preview["proposal_digest"]},
     )
-    assert out["approval"]["reviewer"] == "steward-cy"
+    assert out["approval"]["reviewer"] == "manager-cy"

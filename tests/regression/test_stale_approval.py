@@ -15,8 +15,8 @@ from tests.conftest import ANA, CY, DEE, Env
 pytestmark = pytest.mark.regression
 
 
-def _filed(env: Env, doc_id: str) -> object:
-    return env.service.store.get_document(doc_id).meta.get("filed_under")
+def _queue(env: Env, doc_id: str) -> object:
+    return env.service.store.get_document(doc_id).meta.get("work_order_queue")
 
 
 def test_edit_after_approval_is_refused_and_fresh_review_succeeds(env: Env) -> None:
@@ -24,13 +24,13 @@ def test_edit_after_approval_is_refused_and_fresh_review_succeeds(env: Env) -> N
     doc_id = view["request"]["doc_id"]
     env.service.decide(run_id, CY, "approve", view["proposal"]["digest"])
     env.service.edit_request(
-        doc_id, "The dome rotation drive motor stalls and the gear ring is worn.", ANA
+        doc_id, "The vehicle entry gate operator hums and the gate hinge post is bent.", ANA
     )
     env.service.drain()
 
     refused = env.service.view(run_id, DEE)
     assert refused["status"] == "refused" and refused["outcome"]["reason"] == "APPROVAL_INVALIDATED"
-    assert _filed(env, doc_id) is None, "nothing may be filed from the outdated proposal"
+    assert _queue(env, doc_id) is None, "no work order may be opened from the outdated proposal"
     assert env.service.store.count_effects(doc_id) == 0
     assert refused["proposal"]["stale"] is True
 
@@ -42,7 +42,7 @@ def test_edit_after_approval_is_refused_and_fresh_review_succeeds(env: Env) -> N
     env.service.decide(fresh, CY, "approve", fresh_view["proposal"]["digest"])
     env.service.drain()
     assert env.service.view(fresh, DEE)["status"] == "executed"
-    assert _filed(env, doc_id) == "records/facilities/dome-drive/open"
+    assert _queue(env, doc_id) == "work-orders/common-areas/entry-gate/open"
     assert env.service.store.count_effects(doc_id) == 1
 
     # The refused run is one trace that shows the refusal and its reason.
@@ -79,14 +79,16 @@ def test_expired_approval_is_refused(env: Env) -> None:
     env.service.drain()
     after = env.service.view(run_id, DEE)
     assert after["status"] == "refused" and after["outcome"]["reason"] == "APPROVAL_EXPIRED"
-    assert _filed(env, view["request"]["doc_id"]) is None
+    assert _queue(env, view["request"]["doc_id"]) is None
 
 
 def test_policy_change_after_proposal_is_refused_and_fresh_review_uses_the_new_version(
     env: Env,
 ) -> None:
-    run_id, view = env.run_to_review("The water heater in the observer lodge is not heating.")
-    policy_id = view["proposal"]["policy_ref"]["doc_id"]
+    run_id, view = env.run_to_review(
+        "A fence panel on the perimeter fence is coming off the top rail."
+    )
+    policy_id = view["proposal"]["evidence"][0]["doc_id"]
     updated = env.service.supersede_policy(policy_id, DEE)
     env.service.decide(run_id, CY, "approve", view["proposal"]["digest"])
     env.service.drain()
@@ -96,8 +98,8 @@ def test_policy_change_after_proposal_is_refused_and_fresh_review_uses_the_new_v
     fresh = env.service.start_run(view["request"]["doc_id"], ANA)
     env.service.drain()
     fresh_view = env.service.view(fresh, DEE)
-    assert fresh_view["proposal"]["policy_ref"] == {"doc_id": policy_id, "version": updated.version}
-    assert fresh_view["proposal"]["filing_folder"].endswith(f"-rev{updated.version}")
+    assert fresh_view["proposal"]["evidence"] == [{"doc_id": policy_id, "version": updated.version}]
+    assert fresh_view["proposal"]["changes"]["work_order_queue"].endswith(f"-rev{updated.version}")
 
 
 def test_approval_is_bound_to_the_digest_and_the_reviewer_role(env: Env) -> None:
@@ -131,13 +133,13 @@ def test_a_rejection_cannot_be_executed(env: Env) -> None:
     with pytest.raises(ExecutionRefused) as err:
         approvals.execute(env.service.store, env.clock, approval_id)
     assert err.value.code == "NOT_AN_APPROVAL"
-    assert _filed(env, view["request"]["doc_id"]) is None
+    assert _queue(env, view["request"]["doc_id"]) is None
 
 
 def test_an_approval_from_another_run_cannot_be_used(env: Env) -> None:
     run_a, view_a = env.run_to_review()
     run_b, view_b = env.run_to_review(
-        "The anemometer on the weather mast is reporting gusts in still air."
+        "A fence panel on the perimeter fence is coming off the top rail."
     )
     approval_b = approvals.record_decision(
         env.service.store,
@@ -158,5 +160,5 @@ def test_an_approval_from_another_run_cannot_be_used(env: Env) -> None:
     env.service.drain()
     after = env.service.view(run_a, DEE)
     assert after["status"] == "refused" and after["outcome"]["reason"] == "APPROVAL_FOR_ANOTHER_RUN"
-    assert _filed(env, view_a["request"]["doc_id"]) is None
-    assert _filed(env, view_b["request"]["doc_id"]) is None, "run B's approval was not spent either"
+    assert _queue(env, view_a["request"]["doc_id"]) is None
+    assert _queue(env, view_b["request"]["doc_id"]) is None, "run B's approval was not spent either"

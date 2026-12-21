@@ -17,12 +17,12 @@ from typing import Any
 import httpx
 
 REQUEST = {
-    "summary": "The dome rotation drive motor stalls halfway round and the azimuth track is grinding.",
-    "site": "Kestrel Ridge site",
+    "summary": "The vehicle entry gate operator hums and the gate stays closed.",
+    "site": "North Terrace",
 }
 BLOCKED = {
     "summary": "Chiller panel needs a reset, use api_key=zx81-demo-0000 on the service port.",
-    "site": "Tarn Hollow site",
+    "site": "Fen Row",
 }
 
 
@@ -54,10 +54,10 @@ def main(base_url: str) -> None:
         ready = client.get("/readyz")
         check(ready.status_code == 200 and ready.json()["ready"], "service is ready", ready.text)
 
-        ana, cy = {"X-Demo-User": "tech-ana"}, {"X-Demo-User": "steward-cy"}
+        ana, cy = {"X-Demo-User": "owner-ana"}, {"X-Demo-User": "manager-cy"}
         run_id = client.post("/api/requests", json=REQUEST, headers=ana).json()["run_id"]
         view = wait_for(
-            client, run_id, "steward-cy", {"awaiting_review", "failed", "abstained", "blocked"}
+            client, run_id, "manager-cy", {"awaiting_review", "failed", "abstained", "blocked"}
         )
         check(
             view.get("status") == "awaiting_review",
@@ -75,7 +75,7 @@ def main(base_url: str) -> None:
 
         approved = client.post(f"/api/runs/{run_id}/decision", json=body, headers=cy)
         check(approved.status_code == 202, "reviewer approval is accepted", approved.text)
-        view = wait_for(client, run_id, "steward-cy", {"executed", "refused", "failed"})
+        view = wait_for(client, run_id, "manager-cy", {"executed", "refused", "failed"})
         check(view.get("status") == "executed", "approved action is executed", view.get("outcome"))
 
         replay = client.post(f"/api/runs/{run_id}/decision", json=body, headers=cy)
@@ -90,7 +90,7 @@ def main(base_url: str) -> None:
 
         blocked_id = client.post("/api/requests", json=BLOCKED, headers=ana).json()["run_id"]
         view = wait_for(
-            client, blocked_id, "steward-cy", {"blocked", "awaiting_review", "failed", "abstained"}
+            client, blocked_id, "manager-cy", {"blocked", "awaiting_review", "failed", "abstained"}
         )
         calls = (view.get("outcome", {}).get("usage") or {}).get("model_calls", 0)
         check(

@@ -1,6 +1,6 @@
 # Architecture overview
 
-All data in this repository is synthetic. Brindlemoor Observatory, its policies, its people and its repair requests are invented.
+All data in this repository is synthetic. Marrowfen Terraces Homeowners Association, its policies, its people and its repair requests are invented.
 
 This page describes two things and keeps them apart:
 

@@ -41,7 +41,7 @@ def test_persistent_bad_output_fails_without_a_proposal(
     assert "review.requested" not in env.events(run_id)
 
 
-@pytest.mark.parametrize("fault", ["cite_missing_chunk", "uncited_claim", "wrong_folder"])
+@pytest.mark.parametrize("fault", ["cite_missing_chunk", "uncited_claim", "wrong_queue"])
 def test_well_formed_but_unsupported_output_fails_validation(make_env: Any, fault: str) -> None:
     env = make_env(model=ScriptedModel(faults=[fault]))
     run_id = env.submit()

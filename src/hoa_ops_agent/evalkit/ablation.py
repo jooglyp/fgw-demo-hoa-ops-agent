@@ -61,14 +61,15 @@ def _score(
         gold_items = [
             i for i in packet.items if i.doc_id == ref["doc_id"] and i.version == ref["version"]
         ]
-        # Answerable: the packet holds the expected policy's filing rule, so a writer could get the folder right.
-        if any(gold["filing_folder"] in i.text for i in gold_items):
+        # Answerable: the packet holds the expected policy's contractor section, so a writer
+        # could get the queue right.
+        if any(gold["expected_changes"]["work_order_queue"] in i.text for i in gold_items):
             answerable += 1
     n = len(cases)
     return {
         "recall_at_5": rate(sum(1 for r in ranks if r and r <= 5), n),
         "mrr": round(sum(1 / r for r in ranks if r) / n, 4) if n else None,
-        "filing_rule_in_packet": rate(answerable, n),
+        "queue_rule_in_packet": rate(answerable, n),
         "mean_packet_tokens": round(sum(tokens) / n, 1) if n else None,
         "not_in_force_share_of_hits": rate(not_in_force, total_hits),
     }
@@ -78,7 +79,13 @@ def run_ablation(split: str, embedder: Embedder, reranker: Reranker | None) -> d
     if split != "dev":
         raise ValueError("ablations run on the development split only")
     answers = load_answers()
-    cases = [c for c in load_cases(split) if answers[c["case_id"]]["outcome"] == "propose"]
+    # Retrieval is used by the contractor-support workflow only.
+    cases = [
+        c
+        for c in load_cases(split)
+        if answers[c["case_id"]]["outcome"] == "propose"
+        and c.get("workflow", "contractor_support") == "contractor_support"
+    ]
     docs = load_corpus(Path("fixtures/corpus.jsonl"))
     default_chunking, default_packet = ChunkingConfig(), PacketConfig()
     index = CorpusIndex(docs, default_chunking, embedder, reranker)
@@ -132,13 +139,13 @@ def run_ablation(split: str, embedder: Embedder, reranker: Reranker | None) -> d
         f"Development split, {len(cases)} cases that expect a proposal. Embedder: {embedder.name}. "
         f"Reranker: {reranker.name if reranker else 'none'}.",
         "",
-        "| Experiment | Setting | Recall@5 | MRR | Filing rule in packet | Mean packet tokens |",
+        "| Experiment | Setting | Recall@5 | MRR | Contractor queue in packet | Mean packet tokens |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for r in rows:
         lines.append(
             f"| {r['experiment']} | {r['setting']} | {fmt_rate(r['recall_at_5'])} | {r['mrr']} | "
-            f"{fmt_rate(r['filing_rule_in_packet'])} | {r['mean_packet_tokens']} |"
+            f"{fmt_rate(r['queue_rule_in_packet'])} | {r['mean_packet_tokens']} |"
         )
     return {
         "split": split,

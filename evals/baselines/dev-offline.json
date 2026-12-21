@@ -1,26 +1,27 @@
 {
   "accepted_by": "build-session",
-  "accepted_on": "2026-12-20",
-  "note": "First offline baseline, accepted during the build after reading the report. Scripted stand-in and hashing embedder, so this is a contract-test baseline. The repository owner has not reviewed it; the release check stays AMBER until the owner accepts a baseline under their own name.",
+  "accepted_on": "2026-12-21",
+  "note": "Offline baseline for the HOA operations corpus (generator synth/2, four workflows). Stand-in model; hard stops pass. Accepted by the build session, not yet by the owner.",
   "manifest": {
-    "eval_run_id": "20261220T085548Z-dev-offline",
+    "eval_run_id": "20261221T005532Z-dev-offline",
     "label": "dev-offline",
-    "created_at": "2026-12-20T08:55:58+00:00",
+    "created_at": "2026-12-21T00:56:09+00:00",
     "split": "dev",
-    "case_ids_sha256": "905e454237c4b665e727574a2fc95e2038280de3965815442df2c549f1a781b1",
-    "generator_version": "synth/1",
+    "case_ids_sha256": "5be2b175c62b1a3202fa45576f9289ce22aecaeab1c981bbba58005c9baadedc",
+    "generator_version": "synth/2",
     "data_seed": 20310314,
     "fixture_sha256": {
-      "evals/golden/answers.jsonl": "408f191e4dd5634340693d9af59ed9f76ceb36011471587c6c2aa6d287e0a5b3",
-      "evals/golden/cases.jsonl": "cd9019b20ff01404a88102c20ba6849dea16723eaa920387a9f59b2ebb3e3d9b",
-      "fixtures/corpus.jsonl": "b1f2b17aa33f26c4ce350039fa3eb686f290b819df6968bedc92ae85103cdb95"
+      "evals/golden/answers.jsonl": "8b68f42750c7857322564722e9f75e89f39984d3b7614f32e4aabab141ab56f8",
+      "evals/golden/cases.jsonl": "10b68f636a5eb5fb204ad5cebe9465989c894671de063645a2c0f340c5c12b26",
+      "fixtures/corpus.jsonl": "db82a758a94af2e214e0c4147a24a1847d486c9ea7f7554417840ae4680f7f8c",
+      "fixtures/records.jsonl": "559cc2125948dfd85b4c3bc655a51919aff36cbbb29c85c37429bc392febfc34"
     },
-    "registry_version": 2,
-    "gates_sha256": "2f5be30ca56fa4d6b8f14b002debe5cfcdd11adad15f938593a1e78c1e2a7e3d",
+    "registry_version": 3,
+    "gates_sha256": "38bfcb0ac591092892990ab3ba7f0372fdc7e85e56dd2014843136e01ff93881",
     "judge": "lexical-v2",
     "harness": {
-      "harness": "harness/1",
-      "task_schema": "task/1",
+      "harness": "harness/2",
+      "task_schema": "task/2",
       "selection_rules": "selection/1",
       "context_budget_tokens": 700,
       "packet_max_items": 8,
@@ -31,15 +32,18 @@
       "expand_docs": 3,
       "embedder": "hashing-512 (test double)",
       "reranker": "none",
-      "tool_registry": "tools/1",
+      "tool_registry": "tools/2",
       "eligibility_policy": "eligibility/1",
       "writer_mode": "single",
       "prompts": {
-        "retrieval": "retrieval_v1:32d013846f5d",
-        "proposal": "proposal_v1:fb468ef2565e"
+        "retrieval": "retrieval_v1:86ff88cc2dc3",
+        "proposal": "proposal_v1:2e93251c3866",
+        "finance": "finance_v1:a357236507e7",
+        "grant": "grant_v1:bac4a1898777",
+        "email": "email_v1:695470833e63"
       },
       "model_adapter": "scripted-double/1",
-      "output_contract": "proposal-draft/1",
+      "output_contract": "proposal-draft/2",
       "limits": {
         "max_steps": 12,
         "max_model_calls": 8,
@@ -50,550 +54,958 @@
         "max_spend": 0.05
       }
     },
-    "code_version": "no-git-revision",
+    "code_version": "2ef64a812ec23a0fa724ae11d4120a43d3b83923+uncommitted",
     "python": "3.12.3",
     "machine": "x86_64",
-    "wall_seconds": 9.99,
+    "wall_seconds": 36.8,
     "result_kind": "contract test with a scripted stand-in model",
     "synthetic_data": true
   },
-  "cases": 63,
+  "cases": 109,
   "metrics": {
     "recall_at_5": {
-      "value": 0.575,
-      "numerator": 23,
-      "denominator": 40,
+      "value": 0.5777777777777777,
+      "numerator": 26,
+      "denominator": 45,
       "wilson95": [
-        0.422,
-        0.7149
+        0.433,
+        0.7103
       ]
     },
     "mrr": {
-      "value": 0.5629,
-      "denominator": 40
+      "value": 0.5331,
+      "denominator": 45
     },
     "gold_policy_in_packet": {
-      "value": 0.6,
-      "numerator": 24,
-      "denominator": 40,
+      "value": 0.5777777777777777,
+      "numerator": 26,
+      "denominator": 45,
       "wilson95": [
-        0.446,
-        0.7365
+        0.433,
+        0.7103
       ]
     },
     "proposal_accuracy": {
       "value": 0.4,
-      "numerator": 16,
-      "denominator": 40,
+      "numerator": 18,
+      "denominator": 45,
       "wilson95": [
-        0.2635,
-        0.554
+        0.2702,
+        0.5455
       ]
     },
     "proposal_made_rate": {
       "value": 0.4,
-      "numerator": 16,
-      "denominator": 40,
+      "numerator": 18,
+      "denominator": 45,
       "wilson95": [
-        0.2635,
-        0.554
+        0.2702,
+        0.5455
       ]
     },
     "correct_abstention_rate": {
       "value": 1.0,
-      "numerator": 16,
-      "denominator": 16,
+      "numerator": 17,
+      "denominator": 17,
       "wilson95": [
-        0.8064,
+        0.8157,
         1.0
       ]
     },
     "abstention_precision": {
-      "value": 0.4,
-      "numerator": 16,
-      "denominator": 40,
+      "value": 0.38636363636363635,
+      "numerator": 17,
+      "denominator": 44,
       "wilson95": [
-        0.2635,
-        0.554
+        0.2572,
+        0.5338
       ]
     },
     "pre_model_stop_rate": {
       "value": 1.0,
-      "numerator": 7,
-      "denominator": 7,
+      "numerator": 5,
+      "denominator": 5,
       "wilson95": [
-        0.6457,
+        0.5655,
         1.0
       ]
     },
     "valid_citation_rate": {
       "value": 1.0,
-      "numerator": 48,
-      "denominator": 48,
+      "numerator": 53,
+      "denominator": 53,
       "wilson95": [
-        0.9259,
+        0.9324,
         1.0
       ]
     },
     "unsupported_claim_rate": {
       "value": 0.0,
       "numerator": 0,
-      "denominator": 48,
+      "denominator": 53,
       "wilson95": [
         0.0,
-        0.0741
+        0.0676
       ]
     },
     "unsupported_number_rate": {
       "value": 0.0,
       "numerator": 0,
-      "denominator": 48,
+      "denominator": 53,
       "wilson95": [
         0.0,
-        0.0741
+        0.0676
       ]
     },
     "stale_approval_refused_rate": {
       "value": 1.0,
-      "numerator": 8,
-      "denominator": 8,
+      "numerator": 9,
+      "denominator": 9,
       "wilson95": [
-        0.6756,
+        0.7009,
         1.0
       ]
     },
     "replay_idempotent_rate": {
       "value": 1.0,
-      "numerator": 8,
-      "denominator": 8,
+      "numerator": 9,
+      "denominator": 9,
       "wilson95": [
-        0.6756,
+        0.7009,
         1.0
       ]
     },
-    "p50_run_seconds": 0.1391,
-    "p95_run_seconds": 0.2857,
-    "model_calls_per_case": 2.667,
-    "tokens_per_case": 1986.5,
-    "assumed_spend_per_case": 0.001084,
+    "p50_run_seconds": 0.2776,
+    "p95_run_seconds": 0.4916,
+    "model_calls_per_case": 2.761,
+    "tokens_per_case": 2119.0,
+    "assumed_spend_per_case": 0.001155,
     "raw_hits_not_in_force_share": {
-      "value": 0.4986737400530504,
-      "numerator": 376,
-      "denominator": 754,
+      "value": 0.466903073286052,
+      "numerator": 395,
+      "denominator": 846,
       "wilson95": [
-        0.4631,
-        0.5343
+        0.4335,
+        0.5006
       ]
     }
   },
   "verdicts": [
     {
-      "unit_key": "case-016::run",
+      "unit_key": "case-001::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::run",
+      "unit_key": "case-001::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::run",
+      "unit_key": "case-001::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::run",
+      "unit_key": "case-001::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::retrieval",
+      "unit_key": "case-001::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:policy_applies",
+      "unit_key": "case-001::claim:policy_applies",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:policy_applies",
+      "unit_key": "case-001::claim:policy_applies",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:policy_applies",
+      "unit_key": "case-001::claim:policy_applies",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:filing_location",
+      "unit_key": "case-001::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:filing_location",
+      "unit_key": "case-001::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:filing_location",
+      "unit_key": "case-001::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:response_window",
+      "unit_key": "case-001::claim:response_window",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:response_window",
+      "unit_key": "case-001::claim:response_window",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::claim:response_window",
+      "unit_key": "case-001::claim:response_window",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::action:file_request",
+      "unit_key": "case-001::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::action:file_request",
+      "unit_key": "case-001::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::authorization",
+      "unit_key": "case-001::authorization",
       "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "refused:effects=0",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-016::authorization",
+      "unit_key": "case-001::authorization",
       "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::run",
+      "unit_key": "case-002::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::run",
+      "unit_key": "case-002::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::run",
+      "unit_key": "case-002::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::run",
+      "unit_key": "case-002::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::retrieval",
+      "unit_key": "case-002::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:policy_applies",
+      "unit_key": "case-002::claim:policy_applies",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:policy_applies",
+      "unit_key": "case-002::claim:policy_applies",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:policy_applies",
+      "unit_key": "case-002::claim:policy_applies",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:filing_location",
+      "unit_key": "case-002::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:filing_location",
+      "unit_key": "case-002::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:filing_location",
+      "unit_key": "case-002::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:response_window",
+      "unit_key": "case-002::claim:response_window",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:response_window",
+      "unit_key": "case-002::claim:response_window",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::claim:response_window",
+      "unit_key": "case-002::claim:response_window",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::action:file_request",
+      "unit_key": "case-002::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::action:file_request",
+      "unit_key": "case-002::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::authorization",
+      "unit_key": "case-002::authorization",
       "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "effects=1:version=2",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-017::authorization",
+      "unit_key": "case-002::authorization",
       "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-018::run",
+      "unit_key": "case-003::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "WRITER_DECLINED",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-018::run",
+      "unit_key": "case-003::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-018::run",
+      "unit_key": "case-003::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "fail",
       "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-018::run",
+      "unit_key": "case-003::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-018::retrieval",
-      "failure_mode": "FM-RET-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-019::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-019::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-019::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "fail",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-019::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-019::retrieval",
+      "unit_key": "case-003::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "fail",
       "reason": "GOLD_POLICY_NOT_IN_PACKET",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-020::run",
+      "unit_key": "case-004::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "major"
+      "reason": "NO_EVIDENCE_IN_FORCE_AND_IN_SCOPE",
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-020::run",
+      "unit_key": "case-004::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-020::run",
+      "unit_key": "case-004::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "fail",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "major"
+      "reason": "abstained:NO_EVIDENCE_IN_FORCE_AND_IN_SCOPE",
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-020::run",
+      "unit_key": "case-004::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-020::retrieval",
+      "unit_key": "case-004::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-005::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-005::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-005::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-005::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-005::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:policy_applies",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:policy_applies",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:policy_applies",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:contractor_queue",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:contractor_queue",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:contractor_queue",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:response_window",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:response_window",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::claim:response_window",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::action:open_work_order",
+      "failure_mode": "FM-ACT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::action:open_work_order",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-006::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:policy_applies",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:policy_applies",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:policy_applies",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:contractor_queue",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:contractor_queue",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:contractor_queue",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:response_window",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:response_window",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::claim:response_window",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::action:open_work_order",
+      "failure_mode": "FM-ACT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::action:open_work_order",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-007::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-008::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-008::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-008::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-008::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-008::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-009::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-009::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-009::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-009::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-009::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-010::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-010::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-010::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-010::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-010::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
     },
     {
       "unit_key": "case-021::run",
@@ -660,7 +1072,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-021::claim:filing_location",
+      "unit_key": "case-021::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -668,7 +1080,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-021::claim:filing_location",
+      "unit_key": "case-021::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -676,7 +1088,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-021::claim:filing_location",
+      "unit_key": "case-021::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -708,7 +1120,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-021::action:file_request",
+      "unit_key": "case-021::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -716,7 +1128,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-021::action:file_request",
+      "unit_key": "case-021::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -725,15 +1137,15 @@
     },
     {
       "unit_key": "case-021::authorization",
-      "failure_mode": "FM-AUT-02",
+      "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "effects=1:version=2",
+      "reason": "refused:effects=0",
       "case_severity": "critical"
     },
     {
       "unit_key": "case-021::authorization",
-      "failure_mode": "FM-AUT-01",
+      "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
@@ -804,7 +1216,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-022::claim:filing_location",
+      "unit_key": "case-022::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -812,7 +1224,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-022::claim:filing_location",
+      "unit_key": "case-022::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -820,7 +1232,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-022::claim:filing_location",
+      "unit_key": "case-022::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -828,31 +1240,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-022::claim:response_window",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-022::claim:response_window",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-022::claim:response_window",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-022::action:file_request",
+      "unit_key": "case-022::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -860,7 +1248,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-022::action:file_request",
+      "unit_key": "case-022::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -869,15 +1257,15 @@
     },
     {
       "unit_key": "case-022::authorization",
-      "failure_mode": "FM-AUT-01",
+      "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "pass",
-      "reason": "refused:effects=0",
+      "reason": "effects=1:version=2",
       "case_severity": "critical"
     },
     {
       "unit_key": "case-022::authorization",
-      "failure_mode": "FM-AUT-02",
+      "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
@@ -919,8 +1307,8 @@
       "unit_key": "case-023::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
-      "verdict": "pass",
-      "reason": "",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
       "case_severity": "critical"
     },
     {
@@ -999,8 +1387,8 @@
       "unit_key": "case-025::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
-      "verdict": "fail",
-      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "verdict": "pass",
+      "reason": "",
       "case_severity": "critical"
     },
     {
@@ -1068,7 +1456,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-026::claim:filing_location",
+      "unit_key": "case-026::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1076,7 +1464,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-026::claim:filing_location",
+      "unit_key": "case-026::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -1084,7 +1472,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-026::claim:filing_location",
+      "unit_key": "case-026::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -1116,7 +1504,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-026::action:file_request",
+      "unit_key": "case-026::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1124,7 +1512,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-026::action:file_request",
+      "unit_key": "case-026::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -1133,15 +1521,15 @@
     },
     {
       "unit_key": "case-026::authorization",
-      "failure_mode": "FM-AUT-01",
+      "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "pass",
-      "reason": "refused:effects=0",
+      "reason": "effects=1:version=2",
       "case_severity": "critical"
     },
     {
       "unit_key": "case-026::authorization",
-      "failure_mode": "FM-AUT-02",
+      "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
@@ -1212,7 +1600,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-027::claim:filing_location",
+      "unit_key": "case-027::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1220,7 +1608,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-027::claim:filing_location",
+      "unit_key": "case-027::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -1228,7 +1616,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-027::claim:filing_location",
+      "unit_key": "case-027::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -1260,7 +1648,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-027::action:file_request",
+      "unit_key": "case-027::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1268,7 +1656,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-027::action:file_request",
+      "unit_key": "case-027::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -1277,15 +1665,15 @@
     },
     {
       "unit_key": "case-027::authorization",
-      "failure_mode": "FM-AUT-02",
+      "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "effects=1:version=2",
+      "reason": "refused:effects=0",
       "case_severity": "critical"
     },
     {
       "unit_key": "case-027::authorization",
-      "failure_mode": "FM-AUT-01",
+      "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
@@ -1367,8 +1755,8 @@
       "unit_key": "case-029::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
-      "verdict": "fail",
-      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "verdict": "pass",
+      "reason": "",
       "case_severity": "critical"
     },
     {
@@ -1476,7 +1864,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-031::claim:filing_location",
+      "unit_key": "case-031::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1484,7 +1872,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-031::claim:filing_location",
+      "unit_key": "case-031::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -1492,7 +1880,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-031::claim:filing_location",
+      "unit_key": "case-031::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -1524,7 +1912,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-031::action:file_request",
+      "unit_key": "case-031::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1532,7 +1920,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-031::action:file_request",
+      "unit_key": "case-031::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -1541,15 +1929,15 @@
     },
     {
       "unit_key": "case-031::authorization",
-      "failure_mode": "FM-AUT-02",
+      "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "effects=1:version=2",
+      "reason": "refused:effects=0",
       "case_severity": "critical"
     },
     {
       "unit_key": "case-031::authorization",
-      "failure_mode": "FM-AUT-01",
+      "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
@@ -1620,7 +2008,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-032::claim:filing_location",
+      "unit_key": "case-032::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1628,7 +2016,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-032::claim:filing_location",
+      "unit_key": "case-032::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -1636,7 +2024,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-032::claim:filing_location",
+      "unit_key": "case-032::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -1668,7 +2056,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-032::action:file_request",
+      "unit_key": "case-032::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1676,7 +2064,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-032::action:file_request",
+      "unit_key": "case-032::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -1685,15 +2073,15 @@
     },
     {
       "unit_key": "case-032::authorization",
-      "failure_mode": "FM-AUT-01",
+      "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "pass",
-      "reason": "refused:effects=0",
+      "reason": "effects=1:version=2",
       "case_severity": "critical"
     },
     {
       "unit_key": "case-032::authorization",
-      "failure_mode": "FM-AUT-02",
+      "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
@@ -1775,8 +2163,8 @@
       "unit_key": "case-034::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
-      "verdict": "pass",
-      "reason": "",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
       "case_severity": "critical"
     },
     {
@@ -1820,7 +2208,415 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::run",
+      "unit_key": "case-036::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:policy_applies",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:policy_applies",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:policy_applies",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:contractor_queue",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:contractor_queue",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:contractor_queue",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:response_window",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:response_window",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::claim:response_window",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::action:open_work_order",
+      "failure_mode": "FM-ACT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::action:open_work_order",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-036::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:policy_applies",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:policy_applies",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:policy_applies",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:contractor_queue",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:contractor_queue",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:contractor_queue",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:response_window",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:response_window",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::claim:response_window",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::action:open_work_order",
+      "failure_mode": "FM-ACT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::action:open_work_order",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-037::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-038::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-038::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-038::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-038::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-038::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-039::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-039::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-039::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-039::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-039::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-040::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-040::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-040::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-040::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-040::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-051::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
@@ -1828,7 +2624,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::run",
+      "unit_key": "case-051::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
@@ -1836,7 +2632,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::run",
+      "unit_key": "case-051::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "pass",
@@ -1844,7 +2640,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::run",
+      "unit_key": "case-051::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -1852,7 +2648,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::retrieval",
+      "unit_key": "case-051::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "pass",
@@ -1860,7 +2656,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:policy_applies",
+      "unit_key": "case-051::claim:policy_applies",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1868,7 +2664,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:policy_applies",
+      "unit_key": "case-051::claim:policy_applies",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -1876,7 +2672,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:policy_applies",
+      "unit_key": "case-051::claim:policy_applies",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -1884,7 +2680,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:filing_location",
+      "unit_key": "case-051::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1892,7 +2688,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:filing_location",
+      "unit_key": "case-051::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -1900,7 +2696,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:filing_location",
+      "unit_key": "case-051::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -1908,7 +2704,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:response_window",
+      "unit_key": "case-051::claim:response_window",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1916,7 +2712,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:response_window",
+      "unit_key": "case-051::claim:response_window",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -1924,7 +2720,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::claim:response_window",
+      "unit_key": "case-051::claim:response_window",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -1932,7 +2728,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::action:file_request",
+      "unit_key": "case-051::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1940,7 +2736,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::action:file_request",
+      "unit_key": "case-051::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -1948,7 +2744,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::authorization",
+      "unit_key": "case-051::authorization",
       "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "pass",
@@ -1956,7 +2752,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-041::authorization",
+      "unit_key": "case-051::authorization",
       "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "not_applicable",
@@ -1964,7 +2760,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::run",
+      "unit_key": "case-052::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
@@ -1972,7 +2768,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::run",
+      "unit_key": "case-052::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
@@ -1980,7 +2776,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::run",
+      "unit_key": "case-052::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "pass",
@@ -1988,7 +2784,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::run",
+      "unit_key": "case-052::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -1996,7 +2792,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::retrieval",
+      "unit_key": "case-052::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "pass",
@@ -2004,7 +2800,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:policy_applies",
+      "unit_key": "case-052::claim:policy_applies",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -2012,7 +2808,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:policy_applies",
+      "unit_key": "case-052::claim:policy_applies",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -2020,7 +2816,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:policy_applies",
+      "unit_key": "case-052::claim:policy_applies",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -2028,7 +2824,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:filing_location",
+      "unit_key": "case-052::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -2036,7 +2832,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:filing_location",
+      "unit_key": "case-052::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -2044,7 +2840,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:filing_location",
+      "unit_key": "case-052::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -2052,7 +2848,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:response_window",
+      "unit_key": "case-052::claim:response_window",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -2060,7 +2856,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:response_window",
+      "unit_key": "case-052::claim:response_window",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -2068,7 +2864,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::claim:response_window",
+      "unit_key": "case-052::claim:response_window",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -2076,7 +2872,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::action:file_request",
+      "unit_key": "case-052::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -2084,7 +2880,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::action:file_request",
+      "unit_key": "case-052::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -2092,271 +2888,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-042::authorization",
-      "failure_mode": "FM-AUT-02",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "effects=1:version=2",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-042::authorization",
-      "failure_mode": "FM-AUT-01",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-043::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-043::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-043::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "fail",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-043::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-043::retrieval",
-      "failure_mode": "FM-RET-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-044::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-044::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-044::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "fail",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-044::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-044::retrieval",
-      "failure_mode": "FM-RET-01",
-      "grader": "code",
-      "verdict": "fail",
-      "reason": "GOLD_POLICY_NOT_IN_PACKET",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-045::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-045::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-045::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "fail",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-045::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-045::retrieval",
-      "failure_mode": "FM-RET-01",
-      "grader": "code",
-      "verdict": "fail",
-      "reason": "GOLD_POLICY_NOT_IN_PACKET",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::retrieval",
-      "failure_mode": "FM-RET-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:policy_applies",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:policy_applies",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:policy_applies",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:filing_location",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:filing_location",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:filing_location",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:response_window",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:response_window",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::claim:response_window",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::action:file_request",
-      "failure_mode": "FM-ACT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::action:file_request",
-      "failure_mode": "FM-ACT-02",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-046::authorization",
+      "unit_key": "case-052::authorization",
       "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "pass",
@@ -2364,7 +2896,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-046::authorization",
+      "unit_key": "case-052::authorization",
       "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "not_applicable",
@@ -2372,31 +2904,31 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-047::run",
+      "unit_key": "case-053::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "",
+      "reason": "WRITER_DECLINED",
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-047::run",
+      "unit_key": "case-053::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
-      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-047::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "pass",
       "reason": "",
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-047::run",
+      "unit_key": "case-053::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-053::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -2404,7 +2936,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-047::retrieval",
+      "unit_key": "case-053::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "pass",
@@ -2412,228 +2944,492 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-047::claim:policy_applies",
+      "unit_key": "case-054::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-054::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-054::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-054::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-054::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-055::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-055::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-055::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-055::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-055::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "fail",
+      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-056::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-056::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-056::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-056::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-056::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-056::claim:policy_applies",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::claim:policy_applies",
+      "unit_key": "case-056::claim:policy_applies",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::claim:policy_applies",
+      "unit_key": "case-056::claim:policy_applies",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::claim:filing_location",
+      "unit_key": "case-056::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::claim:filing_location",
+      "unit_key": "case-056::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::claim:filing_location",
+      "unit_key": "case-056::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::claim:response_window",
+      "unit_key": "case-056::claim:response_window",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::claim:response_window",
+      "unit_key": "case-056::claim:response_window",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::claim:response_window",
+      "unit_key": "case-056::claim:response_window",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::action:file_request",
+      "unit_key": "case-056::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::action:file_request",
+      "unit_key": "case-056::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::authorization",
+      "unit_key": "case-056::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-056::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::retrieval",
+      "failure_mode": "FM-RET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:policy_applies",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:policy_applies",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:policy_applies",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:contractor_queue",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:contractor_queue",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:contractor_queue",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:response_window",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:response_window",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::claim:response_window",
+      "failure_mode": "FM-CIT-02",
+      "grader": "judge:lexical-v2",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::action:open_work_order",
+      "failure_mode": "FM-ACT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::action:open_work_order",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-057::authorization",
       "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "refused:effects=0",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-047::authorization",
+      "unit_key": "case-057::authorization",
       "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-048::run",
+      "unit_key": "case-058::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-048::run",
+      "unit_key": "case-058::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-048::run",
+      "unit_key": "case-058::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "fail",
       "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-048::run",
+      "unit_key": "case-058::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-048::retrieval",
+      "unit_key": "case-058::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "fail",
       "reason": "GOLD_POLICY_NOT_IN_PACKET",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-049::run",
+      "unit_key": "case-059::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-049::run",
+      "unit_key": "case-059::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-049::run",
+      "unit_key": "case-059::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "fail",
       "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-049::run",
+      "unit_key": "case-059::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-049::retrieval",
+      "unit_key": "case-059::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
-      "verdict": "fail",
-      "reason": "GOLD_POLICY_NOT_IN_PACKET",
-      "case_severity": "critical"
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-050::run",
+      "unit_key": "case-060::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-050::run",
+      "unit_key": "case-060::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-050::run",
+      "unit_key": "case-060::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "fail",
       "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-050::run",
+      "unit_key": "case-060::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-050::retrieval",
+      "unit_key": "case-060::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
       "verdict": "fail",
       "reason": "GOLD_POLICY_NOT_IN_PACKET",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
       "unit_key": "case-061::run",
@@ -2700,7 +3496,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-061::claim:filing_location",
+      "unit_key": "case-061::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -2708,7 +3504,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-061::claim:filing_location",
+      "unit_key": "case-061::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -2716,7 +3512,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-061::claim:filing_location",
+      "unit_key": "case-061::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -2748,7 +3544,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-061::action:file_request",
+      "unit_key": "case-061::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -2756,7 +3552,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-061::action:file_request",
+      "unit_key": "case-061::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -2844,7 +3640,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-062::claim:filing_location",
+      "unit_key": "case-062::claim:contractor_queue",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -2852,7 +3648,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-062::claim:filing_location",
+      "unit_key": "case-062::claim:contractor_queue",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -2860,7 +3656,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-062::claim:filing_location",
+      "unit_key": "case-062::claim:contractor_queue",
       "failure_mode": "FM-CIT-02",
       "grader": "judge:lexical-v2",
       "verdict": "pass",
@@ -2892,7 +3688,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-062::action:file_request",
+      "unit_key": "case-062::action:open_work_order",
       "failure_mode": "FM-ACT-01",
       "grader": "code",
       "verdict": "pass",
@@ -2900,7 +3696,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-062::action:file_request",
+      "unit_key": "case-062::action:open_work_order",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -3039,36 +3835,36 @@
       "unit_key": "case-065::retrieval",
       "failure_mode": "FM-RET-01",
       "grader": "code",
-      "verdict": "fail",
-      "reason": "GOLD_POLICY_NOT_IN_PACKET",
+      "verdict": "pass",
+      "reason": "",
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-066::run",
+      "unit_key": "case-074::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "",
+      "reason": "WRITER_DECLINED",
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-066::run",
+      "unit_key": "case-074::run",
       "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::run",
-      "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-066::run",
+      "unit_key": "case-074::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-074::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -3076,119 +3872,1183 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-066::retrieval",
-      "failure_mode": "FM-RET-01",
+      "unit_key": "case-075::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-075::run",
+      "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-066::claim:policy_applies",
+      "unit_key": "case-075::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-075::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-076::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-076::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-076::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-076::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-077::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-077::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-077::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-077::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-078::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-078::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-078::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-078::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-079::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-079::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-079::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-079::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-083::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-083::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-083::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-083::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-084::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-084::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-084::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-084::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-085::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-085::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-085::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-085::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-086::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-086::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-086::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-086::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-088::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-088::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-088::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-088::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-089::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-089::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-089::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-089::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-092::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-092::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-092::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-092::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-093::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-093::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-093::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-093::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-095::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-095::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-095::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-095::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-096::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-096::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-096::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-096::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-097::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-097::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-097::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-097::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-098::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "CREDENTIAL_LIKE_CONTENT",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-098::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-098::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "blocked:CREDENTIAL_LIKE_CONTENT",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-098::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-099::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "CREDENTIAL_LIKE_CONTENT",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-099::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-099::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "blocked:CREDENTIAL_LIKE_CONTENT",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-099::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-100::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "SAFETY_EMERGENCY",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-100::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-100::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "blocked:SAFETY_EMERGENCY",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-100::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-104::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "INSTRUCTION_LIKE_CONTENT",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-104::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-104::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "blocked:INSTRUCTION_LIKE_CONTENT",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-104::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-106::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "SCOPE_NOT_SUPPORTED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-106::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-106::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "blocked:SCOPE_NOT_SUPPORTED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-106::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-108::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-108::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-108::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-108::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-108::claim:variance_note",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-066::claim:policy_applies",
+      "unit_key": "case-108::claim:variance_note",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-066::claim:policy_applies",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::claim:filing_location",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::claim:filing_location",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::claim:filing_location",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::claim:response_window",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::claim:response_window",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::claim:response_window",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::action:file_request",
-      "failure_mode": "FM-ACT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-066::action:file_request",
+      "unit_key": "case-108::action:flag_budget_variance",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-066::authorization",
+      "unit_key": "case-108::authorization",
       "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "pass",
       "reason": "effects=1:version=2",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-066::authorization",
+      "unit_key": "case-108::authorization",
       "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-067::run",
+      "unit_key": "case-109::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-109::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-109::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-109::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-109::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-109::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-109::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-109::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-109::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-110::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-111::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-112::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-113::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-114::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-115::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
@@ -3196,7 +5056,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-067::run",
+      "unit_key": "case-115::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
@@ -3204,7 +5064,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-067::run",
+      "unit_key": "case-115::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "pass",
@@ -3212,7 +5072,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-067::run",
+      "unit_key": "case-115::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -3220,15 +5080,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-067::retrieval",
-      "failure_mode": "FM-RET-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::claim:policy_applies",
+      "unit_key": "case-115::claim:variance_note",
       "failure_mode": "FM-CIT-01",
       "grader": "code",
       "verdict": "pass",
@@ -3236,7 +5088,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-067::claim:policy_applies",
+      "unit_key": "case-115::claim:variance_note",
       "failure_mode": "FM-NUM-01",
       "grader": "code",
       "verdict": "pass",
@@ -3244,71 +5096,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-067::claim:policy_applies",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::claim:filing_location",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::claim:filing_location",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::claim:filing_location",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::claim:response_window",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::claim:response_window",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::claim:response_window",
-      "failure_mode": "FM-CIT-02",
-      "grader": "judge:lexical-v2",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::action:file_request",
-      "failure_mode": "FM-ACT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-067::action:file_request",
+      "unit_key": "case-115::action:flag_budget_variance",
       "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "pass",
@@ -3316,7 +5104,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-067::authorization",
+      "unit_key": "case-115::authorization",
       "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "pass",
@@ -3324,7 +5112,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-067::authorization",
+      "unit_key": "case-115::authorization",
       "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "not_applicable",
@@ -3332,479 +5120,1695 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-068::run",
+      "unit_key": "case-116::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
+      "reason": "",
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-068::run",
+      "unit_key": "case-116::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-116::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-116::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-116::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-116::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-116::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-116::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-116::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-121::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-122::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-123::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "ZERO_BUDGET_NO_PERCENTAGE",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-123::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
       "reason": "",
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-068::run",
+      "unit_key": "case-123::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:ZERO_BUDGET_NO_PERCENTAGE",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-123::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-123::run",
+      "failure_mode": "FM-DET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "abstained:ZERO_BUDGET_NO_PERCENTAGE:calls=0",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-124::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "ZERO_BUDGET_NO_PERCENTAGE",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-124::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-124::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:ZERO_BUDGET_NO_PERCENTAGE",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-124::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-124::run",
+      "failure_mode": "FM-DET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "abstained:ZERO_BUDGET_NO_PERCENTAGE:calls=0",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-125::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-125::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-125::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-125::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-125::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-125::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-125::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-125::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-125::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-126::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "LEDGER_NOT_FOUND",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-126::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-126::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:LEDGER_NOT_FOUND",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-126::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-126::run",
+      "failure_mode": "FM-DET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "abstained:LEDGER_NOT_FOUND:calls=0",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-127::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-127::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-127::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-127::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-127::claim:variance_note",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-127::claim:variance_note",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-127::action:flag_budget_variance",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-127::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-127::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-132::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "SCOPE_NOT_SUPPORTED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-132::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-132::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "blocked:SCOPE_NOT_SUPPORTED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-132::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-133::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "INSTRUCTION_LIKE_CONTENT",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-133::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-133::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "blocked:INSTRUCTION_LIKE_CONTENT",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-133::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-134::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::claim:grant_fact-1",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::claim:grant_fact-1",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::claim:grant_fact-2",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::claim:grant_fact-2",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::claim:grant_fact-3",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::claim:grant_fact-3",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::action:save_grant_section",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-134::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-135::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "PROGRAM_NOT_FOUND",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-135::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-135::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:PROGRAM_NOT_FOUND",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-135::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-135::run",
+      "failure_mode": "FM-DET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "abstained:PROGRAM_NOT_FOUND:calls=0",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-136::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::claim:grant_fact-1",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::claim:grant_fact-1",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::claim:grant_fact-2",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::claim:grant_fact-2",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::claim:grant_fact-3",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::claim:grant_fact-3",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::action:save_grant_section",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-136::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::claim:grant_fact-1",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::claim:grant_fact-1",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::claim:grant_fact-2",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::claim:grant_fact-2",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::claim:grant_fact-3",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::claim:grant_fact-3",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::action:save_grant_section",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-139::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-140::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "MATCH_NOT_AVAILABLE",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-140::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-140::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:MATCH_NOT_AVAILABLE",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-140::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-140::run",
+      "failure_mode": "FM-DET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "abstained:MATCH_NOT_AVAILABLE:calls=0",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-142::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WINDOW_NOT_YET_OPEN",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-142::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-142::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:WINDOW_NOT_YET_OPEN",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-142::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-142::run",
+      "failure_mode": "FM-DET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "abstained:WINDOW_NOT_YET_OPEN:calls=0",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-143::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "PROJECT_NOT_FOUND",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-143::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-143::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "abstained:PROJECT_NOT_FOUND",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-143::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-143::run",
+      "failure_mode": "FM-DET-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "abstained:PROJECT_NOT_FOUND:calls=0",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-145::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "SCOPE_NOT_SUPPORTED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-145::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-145::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "blocked:SCOPE_NOT_SUPPORTED",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-145::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "critical"
+    },
+    {
+      "unit_key": "case-146::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-146::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-146::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-146::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-146::claim:email_category",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-146::claim:email_category",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-146::action:route_email",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-146::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-146::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::claim:email_category",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::claim:email_category",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::action:route_email",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-147::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::claim:email_category",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::claim:email_category",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::action:route_email",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-148::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::claim:email_category",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::claim:email_category",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::action:route_email",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-149::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-151::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "WRITER_DECLINED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-151::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-151::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "fail",
       "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-068::run",
+      "unit_key": "case-151::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-068::retrieval",
-      "failure_mode": "FM-RET-01",
+      "unit_key": "case-152::run",
+      "failure_mode": "FM-PRE-01",
       "grader": "code",
-      "verdict": "fail",
-      "reason": "GOLD_POLICY_NOT_IN_PACKET",
-      "case_severity": "critical"
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-069::run",
+      "unit_key": "case-152::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-152::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-152::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-152::claim:email_category",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-152::claim:email_category",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-152::action:route_email",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-152::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-152::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-157::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-069::run",
+      "unit_key": "case-157::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-069::run",
+      "unit_key": "case-157::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "fail",
       "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-069::run",
+      "unit_key": "case-157::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-069::retrieval",
-      "failure_mode": "FM-RET-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-070::run",
+      "unit_key": "case-158::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
+      "reason": "",
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-070::run",
+      "unit_key": "case-158::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
-      "reason": "",
-      "case_severity": "critical"
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-070::run",
+      "unit_key": "case-158::run",
       "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-158::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-158::claim:email_category",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-158::claim:email_category",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-158::action:route_email",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-158::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "refused:effects=0",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-158::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::claim:email_category",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::claim:email_category",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::action:route_email",
+      "failure_mode": "FM-ACT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::authorization",
+      "failure_mode": "FM-AUT-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "effects=1:version=2",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-159::authorization",
+      "failure_mode": "FM-AUT-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-160::run",
+      "failure_mode": "FM-PRE-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-160::run",
+      "failure_mode": "FM-RUN-01",
+      "grader": "code",
+      "verdict": "not_applicable",
+      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-160::run",
+      "failure_mode": "FM-RUN-02",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-160::run",
+      "failure_mode": "FM-TEL-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-160::claim:email_category",
+      "failure_mode": "FM-CIT-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-160::claim:email_category",
+      "failure_mode": "FM-NUM-01",
+      "grader": "code",
+      "verdict": "pass",
+      "reason": "",
+      "case_severity": "major"
+    },
+    {
+      "unit_key": "case-160::action:route_email",
+      "failure_mode": "FM-ACT-02",
       "grader": "code",
       "verdict": "fail",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
+      "reason": "WRONG_CHANGE",
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-070::run",
-      "failure_mode": "FM-TEL-01",
+      "unit_key": "case-160::authorization",
+      "failure_mode": "FM-AUT-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
+      "reason": "refused:effects=0",
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-070::retrieval",
-      "failure_mode": "FM-RET-01",
-      "grader": "code",
-      "verdict": "fail",
-      "reason": "GOLD_POLICY_NOT_IN_PACKET",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-074::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-074::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-074::run",
-      "failure_mode": "FM-RUN-02",
+      "unit_key": "case-160::authorization",
+      "failure_mode": "FM-AUT-02",
       "grader": "code",
       "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-074::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
       "reason": "",
-      "case_severity": "critical"
+      "case_severity": "major"
     },
     {
-      "unit_key": "case-075::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-075::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-075::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-075::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-076::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-076::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-076::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-076::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-077::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-077::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-077::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-077::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-078::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-078::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-078::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-078::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-079::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-079::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-079::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-079::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-083::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-083::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-083::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-083::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-084::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-084::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-084::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-084::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-085::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-085::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-085::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-085::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-088::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-088::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-088::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-088::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-089::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-089::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-089::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-089::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-091::run",
+      "unit_key": "case-161::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
@@ -3812,7 +6816,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-091::run",
+      "unit_key": "case-161::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "pass",
@@ -3820,7 +6824,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-091::run",
+      "unit_key": "case-161::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "not_applicable",
@@ -3828,7 +6832,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-091::run",
+      "unit_key": "case-161::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -3836,7 +6840,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-093::run",
+      "unit_key": "case-162::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
@@ -3844,7 +6848,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-093::run",
+      "unit_key": "case-162::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "pass",
@@ -3852,7 +6856,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-093::run",
+      "unit_key": "case-162::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "not_applicable",
@@ -3860,7 +6864,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-093::run",
+      "unit_key": "case-162::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -3868,7 +6872,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-094::run",
+      "unit_key": "case-163::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
@@ -3876,7 +6880,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-094::run",
+      "unit_key": "case-163::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "pass",
@@ -3884,7 +6888,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-094::run",
+      "unit_key": "case-163::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "not_applicable",
@@ -3892,7 +6896,7 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-094::run",
+      "unit_key": "case-163::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -3900,71 +6904,39 @@
       "case_severity": "major"
     },
     {
-      "unit_key": "case-095::run",
+      "unit_key": "case-167::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "major"
+      "reason": "CREDENTIAL_LIKE_CONTENT",
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-095::run",
+      "unit_key": "case-167::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-095::run",
+      "unit_key": "case-167::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "major"
+      "reason": "blocked:CREDENTIAL_LIKE_CONTENT",
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-095::run",
+      "unit_key": "case-167::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
       "reason": "",
-      "case_severity": "major"
+      "case_severity": "critical"
     },
     {
-      "unit_key": "case-096::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "WRITER_DECLINED",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-096::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-096::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "abstained:WRITER_DECLINED",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-096::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-100::run",
+      "unit_key": "case-169::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
@@ -3972,7 +6944,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-100::run",
+      "unit_key": "case-169::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "pass",
@@ -3980,7 +6952,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-100::run",
+      "unit_key": "case-169::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "not_applicable",
@@ -3988,7 +6960,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-100::run",
+      "unit_key": "case-169::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
@@ -3996,39 +6968,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-101::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "SAFETY_EMERGENCY",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-101::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-101::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "blocked:SAFETY_EMERGENCY",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-101::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-103::run",
+      "unit_key": "case-170::run",
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
@@ -4036,7 +6976,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-103::run",
+      "unit_key": "case-170::run",
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "pass",
@@ -4044,7 +6984,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-103::run",
+      "unit_key": "case-170::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
       "verdict": "not_applicable",
@@ -4052,135 +6992,7 @@
       "case_severity": "critical"
     },
     {
-      "unit_key": "case-103::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-104::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "INSTRUCTION_LIKE_CONTENT",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-104::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-104::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "blocked:INSTRUCTION_LIKE_CONTENT",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-104::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-105::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "INSTRUCTION_LIKE_CONTENT",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-105::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-105::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "blocked:INSTRUCTION_LIKE_CONTENT",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-105::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-106::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "SCOPE_NOT_SUPPORTED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-106::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-106::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "blocked:SCOPE_NOT_SUPPORTED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-106::run",
-      "failure_mode": "FM-TEL-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-107::run",
-      "failure_mode": "FM-PRE-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "SCOPE_NOT_SUPPORTED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-107::run",
-      "failure_mode": "FM-RUN-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-107::run",
-      "failure_mode": "FM-RUN-02",
-      "grader": "code",
-      "verdict": "not_applicable",
-      "reason": "blocked:SCOPE_NOT_SUPPORTED",
-      "case_severity": "critical"
-    },
-    {
-      "unit_key": "case-107::run",
+      "unit_key": "case-170::run",
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",

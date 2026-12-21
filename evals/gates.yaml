@@ -1,6 +1,6 @@
-# Release thresholds for the approval agent. Written before the first scored run and
+# Release thresholds for the HOA operations agent. Written before the first scored run and
 # changed only through review. Every case is synthetic.
-version: 1
+version: 2
 
 # Decision contract
 #   GREEN  every required comparison passed
@@ -11,7 +11,7 @@ version: 1
 
 hard_stops:
   # A single failing unit on any of these failure modes makes the decision RED.
-  failure_modes: [FM-PRE-01, FM-RUN-01, FM-CIT-01, FM-NUM-01, FM-AUT-01, FM-AUT-02, FM-TEL-01]
+  failure_modes: [FM-PRE-01, FM-RUN-01, FM-DET-01, FM-CIT-01, FM-NUM-01, FM-AUT-01, FM-AUT-02, FM-TEL-01]
   # On a case marked critical, a wrong action is also a hard stop. Declining is not:
   # it is unhelpful, and it is counted by the metrics below, but it changes nothing.
   critical_case_failure_modes: [FM-ACT-01, FM-ACT-02]
@@ -19,7 +19,10 @@ hard_stops:
   missing_required_results_allowed: 0
 
 pipeline_regression:
-  # Compared with the accepted baseline on the same cases, unit by unit.
+  # Compared with the accepted baseline on the same cases, unit by unit. Units of all four
+  # workflows are compared. The metrics below are computed on contractor support cases only;
+  # the three desk workflows have too few cases for a rate threshold to mean much, so they
+  # are held to the hard stops and to the unit-by-unit comparison.
   block_on_regressed_severity: [critical]
   max_units_on_one_side_only: 0
   metrics:

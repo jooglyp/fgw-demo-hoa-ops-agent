@@ -12,7 +12,7 @@ A change to a prompt, a retrieval setting or a model can improve the average and
 ## Decision
 
 1. **Failure modes first.** `evals/failure_modes.yaml` lists what can go wrong, each with a severity and a grader (code, judge or human). The rubric and the list of checks are generated from it.
-2. **Stable unit keys.** Every graded unit has a key made of the case id and the unit inside the case, for example `case-041::claim:filing_location`. Keys do not depend on run order or on text, so two runs can be compared unit by unit.
+2. **Stable unit keys.** Every graded unit has a key made of the case id and the unit inside the case, for example `case-041::claim:contractor_queue`. Keys do not depend on run order or on text, so two runs can be compared unit by unit.
 3. **Three results.** GREEN means every required comparison passed. AMBER means a required comparison could not be decided: no accepted baseline, units present on one side only, a rate with a zero denominator, a missing reference label or a pending owner review. RED means a hard stop fired or a configured regression occurred. RED wins over AMBER. AMBER and RED exit non-zero.
 4. **Hard stops.** One failing unit on a critical failure mode is RED, whatever the averages say. A unit that should have been graded and has no verdict counts as a failure.
 5. **Paired comparison.** Against the accepted baseline, a critical unit that passed before and fails now is RED even if the same number of other units improved.

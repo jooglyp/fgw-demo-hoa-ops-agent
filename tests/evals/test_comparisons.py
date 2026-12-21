@@ -150,7 +150,11 @@ def test_unmatched_labels_and_undefined_rates_are_amber() -> None:
 def test_judge_fails_closed_without_evidence() -> None:
     for judge in JUDGES.values():
         assert (
-            judge(JudgeItem("u", "filing_location", "r", "Filed in records/a/b.", [])).verdict
+            judge(
+                JudgeItem(
+                    "u", "contractor_queue", "r", "The work order goes to work-orders/a/b.", []
+                )
+            ).verdict
             == "fail"
         )
 

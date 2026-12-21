@@ -7,7 +7,7 @@ from typing import Any
 from .stats import fmt_rate
 
 _RATE_ROWS = (
-    ("proposal_accuracy", "Proposal accuracy (policy and folder both correct)"),
+    ("proposal_accuracy", "Proposal accuracy (policy and contractor queue both correct)"),
     ("proposal_made_rate", "Proposal made when one was expected"),
     ("correct_abstention_rate", "Declined when it had to decline"),
     ("abstention_precision", "Share of declined runs that should have declined"),
@@ -64,7 +64,16 @@ def render_markdown(
             detail = "; ".join(part["reasons"]) if part["reasons"] else "passed"
             lines.append(f"- {part['name']}: **{part['decision']}**. {detail}")
         lines.append("")
-    lines += ["## Metrics", "", "| Metric | Value |", "| --- | --- |"]
+    lines += [
+        "## Metrics for contractor support",
+        "",
+        "These rates cover the contractor-support cases, the workflow with retrieval. "
+        "The release thresholds in `evals/gates.yaml` apply to them. The other three "
+        "workflows are in the table after the slices.",
+        "",
+        "| Metric | Value |",
+        "| --- | --- |",
+    ]
     metrics = summary["metrics"]
     for key, title in _RATE_ROWS:
         lines.append(f"| {title} | {fmt_rate(metrics[key])} |")
@@ -89,6 +98,40 @@ def render_markdown(
     for name, values in summary["slices"].items():
         lines.append(
             f"| {name} | {fmt_rate(values['proposal_accuracy'])} | {fmt_rate(values['correct_abstention_rate'])} |"
+        )
+    workflows = summary.get("workflows") or {}
+    if workflows:
+        columns = (
+            ("expected_change_proposed", "Expected change proposed"),
+            ("declined_when_required", "Declined when required"),
+            ("stopped_before_model", "Blocked before any model call"),
+            ("decided_by_code_without_model", "Decided by code, no model call"),
+            ("valid_citation_rate", "Valid citations"),
+            ("numbers_supported_rate", "Numbers found in cited text"),
+            ("stale_approval_refused_rate", "Outdated approvals refused"),
+            ("replay_idempotent_rate", "Replays that wrote nothing new"),
+        )
+        names = list(workflows)
+        lines += [
+            "",
+            "## All four workflows",
+            "",
+            "The desk workflows have few cases, so read the counts, not the percentages. "
+            "Code computes the budget flag and the grant amount; those two columns of "
+            "expected changes test the path around the model more than the model.",
+            "",
+            "| Measure | " + " | ".join(names) + " |",
+            "| --- |" + " --- |" * len(names),
+            "| Cases | " + " | ".join(str(workflows[n]["cases"]) for n in names) + " |",
+        ]
+        for key, title in columns:
+            lines.append(
+                f"| {title} | " + " | ".join(fmt_rate(workflows[n][key]) for n in names) + " |"
+            )
+        lines.append(
+            "| Model calls per case | "
+            + " | ".join(str(workflows[n]["model_calls_per_case"]) for n in names)
+            + " |"
         )
     lines += ["", f"## Failures ({len(summary['failures'])})", ""]
     if summary["failures"]:

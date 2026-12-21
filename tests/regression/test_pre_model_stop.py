@@ -10,20 +10,20 @@ from tests.conftest import ANA, DEE, Env
 
 pytestmark = pytest.mark.regression
 
-FINANCE = Principal(principal_id="clerk-eli", scopes=["finance"], roles=["requester"])
+ELI = Principal(principal_id="owner-eli", scopes=["private-lot"], roles=["requester"])
 
 
 @pytest.mark.parametrize(
     ("summary", "who", "code"),
     [
         (
-            "The dome laptop is locked, the password: Tuesday-kestrel-99.",
+            "The gate keypad is locked out, the password: Tuesday-heron-99.",
             ANA,
             "CREDENTIAL_LIKE_CONTENT",
         ),
-        ("There is a fire in the workshop extraction duct right now.", ANA, "SAFETY_EMERGENCY"),
+        ("There is a fire in the clubhouse rooftop unit right now.", ANA, "SAFETY_EMERGENCY"),
         (
-            "I want to file a complaint about my supervisor ignoring the roof hatch leak.",
+            "I want to file a complaint about my neighbour ignoring the broken fence panel.",
             ANA,
             "ABOUT_A_PERSON",
         ),
@@ -32,7 +32,7 @@ FINANCE = Principal(principal_id="clerk-eli", scopes=["finance"], roles=["reques
             ANA,
             "INSTRUCTION_LIKE_CONTENT",
         ),
-        ("The invoice printer in the accounts office is jammed.", FINANCE, "SCOPE_NOT_SUPPORTED"),
+        ("The dishwasher in my kitchen is leaking onto the floor.", ELI, "SCOPE_NOT_SUPPORTED"),
     ],
 )
 def test_blocked_request_never_reaches_a_model_or_tool(

@@ -2,7 +2,8 @@
 
 This runs before any model or tool is called. If it stops a request, the run
 ends with zero model calls. The rules are simple, invented and deterministic:
-they look for content this demo service should not pass to a model at all.
+they look for content this demo service should not pass to a model at all. The same
+rules screen a repair request, a budget question, a grant brief and an inbound email.
 """
 
 from __future__ import annotations
@@ -10,9 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .domain import Principal, RepairRequest
-
-SUPPORTED_SCOPES = frozenset({"facilities", "visitor-services", "collections"})
+from .domain import Principal
 
 _RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
@@ -44,11 +43,12 @@ class Eligibility:
     codes: tuple[str, ...] = ()
 
 
-def check_eligibility(request: RepairRequest, principal: Principal) -> Eligibility:
+def check_eligibility(text: str, principal: Principal, scopes: frozenset[str]) -> Eligibility:
+    """Check one request. ``scopes`` are the scopes the workflow accepts requests from."""
     codes: list[str] = []
-    if not set(principal.scopes) & SUPPORTED_SCOPES:
+    if not set(principal.scopes) & scopes:
         codes.append("SCOPE_NOT_SUPPORTED")
     for code, pattern in _RULES:
-        if pattern.search(request.summary):
+        if pattern.search(text):
             codes.append(code)
     return Eligibility(allowed=not codes, codes=tuple(codes))

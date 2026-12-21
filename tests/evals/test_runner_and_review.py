@@ -68,8 +68,9 @@ def test_summary_carries_no_request_or_policy_text(run_dir: Path) -> None:
     cases = [
         json.loads(line) for line in (ROOT / "evals/golden/cases.jsonl").read_text().splitlines()
     ]
-    assert not any(c["request"]["summary"] in blob for c in cases)
-    assert "Typical faults" not in blob
+    texts = [c["request"].get("summary") or c["request"].get("body") for c in cases]
+    assert not any(text in blob for text in texts if text)
+    assert "Typical faults" not in blob and "Amounts are in credits" not in blob
 
 
 def test_unit_keys_are_case_relative_and_do_not_contain_the_run_id(run_dir: Path) -> None:
@@ -84,8 +85,8 @@ def test_unit_keys_are_case_relative_and_do_not_contain_the_run_id(run_dir: Path
         "run",
         "retrieval",
         "claim:policy_applies",
-        "claim:filing_location",
-        "action:file_request",
+        "claim:contractor_queue",
+        "action:open_work_order",
         "authorization",
     } <= kinds
     graders = {r["grader"] for r in rows}
@@ -199,11 +200,11 @@ def test_an_evaluation_label_cannot_authorise_execution(env: Env, run_dir: Path)
     run_id, view = env.run_to_review()
     doc_id = view["request"]["doc_id"]
     label = {
-        "unit_key": "case-001::action:file_request",
+        "unit_key": "case-001::action:open_work_order",
         "failure_mode": "FM-ACT-01",
         "label": "pass",
         "source": "human",
-        "reviewer": "steward-cy",
+        "reviewer": "manager-cy",
     }
     for candidate in (
         label["unit_key"],
@@ -218,6 +219,6 @@ def test_an_evaluation_label_cannot_authorise_execution(env: Env, run_dir: Path)
     )
     env.service.drain()
     assert env.service.store.count_effects(doc_id) == 0
-    assert env.service.store.get_document(doc_id).meta.get("filed_under") is None
+    assert env.service.store.get_document(doc_id).meta.get("work_order_queue") is None
     after = env.service.view(run_id, DEE)
     assert after["status"] == "refused" and after["outcome"]["reason"] == "NO_APPROVAL_RECORD"

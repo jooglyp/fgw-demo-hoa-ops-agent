@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Approval agent review (synthetic data)</title>
+<title>HOA operations agent review (synthetic data)</title>
 <style>
   :root { --ink:#1c2430; --muted:#5b6675; --line:#d6dbe3; --bg:#f6f7f9; --card:#fff; --ok:#1d6b3a; --bad:#a12b2b; --warn:#8a5a00; --accent:#1f4e8c; }
   * { box-sizing: border-box; }
@@ -40,24 +40,56 @@
 </head>
 <body>
 <header>
-  <h1>Approval agent review</h1><span class="tag">Synthetic data. Brindlemoor Observatory is fictional.</span>
+  <h1>HOA operations agent review</h1><span class="tag">Synthetic data. Marrowfen Terraces Homeowners Association is fictional.</span>
   <span style="margin-left:auto"><label for="who" style="display:inline">Acting as</label>
   <select id="who" style="width:auto"></select></span>
 </header>
 <main>
   <div>
     <section>
-      <h2>New repair request</h2>
-      <label for="summary">What is wrong</label>
-      <textarea id="summary">The dome rotation drive motor stalls halfway round and the azimuth track is grinding.</textarea>
-      <label for="site">Site</label>
-      <select id="site"><option>Kestrel Ridge site</option><option>Tarn Hollow site</option><option>Lower Brindle visitor centre</option></select>
+      <h2>New request</h2>
+      <label for="kind">Workflow</label>
+      <select id="kind">
+        <option value="repair">Contractor support: repair request</option>
+        <option value="variance">Financial analysis: budget line</option>
+        <option value="grant">Grant writing: need statement</option>
+        <option value="email">Email analysis: inbound email</option>
+      </select>
+      <div class="form" id="form-repair">
+        <label for="summary">What is wrong</label>
+        <textarea id="summary">The vehicle entry gate operator hums and the gate stays closed.</textarea>
+        <label for="site">Site</label>
+        <select id="site"><option>North Terrace</option><option>Fen Row</option><option>Clubhouse green</option></select>
+      </div>
+      <div class="form" id="form-variance" hidden>
+        <label for="period">Period</label>
+        <select id="period"><option>2031-02</option><option>2031-01</option><option>2030-12</option></select>
+        <label for="category">Budget line</label>
+        <select id="category"><option>landscaping</option><option>pool-service</option><option>utilities</option><option>security-patrol</option><option>management-fee</option><option>legal-fees</option><option>pest-control</option><option>snow-clearing</option></select>
+        <label for="question">Question</label>
+        <input id="question" value="Is this line over budget for the period?">
+      </div>
+      <div class="form" id="form-grant" hidden>
+        <label for="program">Grant programme</label>
+        <select id="program"><option>GRANT-WATERWISE</option><option>GRANT-SAFEPATHS</option><option>GRANT-COMMONS</option><option>GRANT-CANOPY</option><option>GRANT-PLAYSPACE</option></select>
+        <label for="project">Project estimate</label>
+        <select id="project"><option>PROJ-IRRIG</option><option>PROJ-DROUGHT</option><option>PROJ-WALK</option><option>PROJ-LIGHT</option><option>PROJ-RAMP</option><option>PROJ-TREES</option><option>PROJ-PLAY</option></select>
+      </div>
+      <div class="form" id="form-email" hidden>
+        <label for="sender">From</label>
+        <input id="sender" value="unit203@example.org">
+        <label for="subject">Subject</label>
+        <input id="subject" value="Question about my account statement">
+        <label for="body">Body</label>
+        <textarea id="body">Hello, my account statement for February shows a late fee of 25 credits. I paid the assessment on the 3rd. Please check the statement and remove the late fee.</textarea>
+      </div>
       <button id="submit">Submit request</button>
       <div id="submit-msg" class="muted"></div>
+      <div class="muted">Repair requests need a common-areas or amenities scope. Budget questions need finance, grant sections need grants, emails need office.</div>
     </section>
     <section>
       <h2>Runs</h2>
-      <table id="runs"><thead><tr><th>Run</th><th>Status</th></tr></thead><tbody></tbody></table>
+      <table id="runs"><thead><tr><th>Run</th><th>Workflow</th><th>Status</th></tr></thead><tbody></tbody></table>
     </section>
   </div>
   <div id="detail"><section><p class="muted">Submit a request or pick a run.</p></section></div>
@@ -80,21 +112,23 @@ async function loadIdentities() {
 async function loadRuns() {
   try {
     const runs = await api("/api/runs");
-    $("#runs tbody").innerHTML = runs.map(r => `<tr class="run" data-id="${esc(r.run_id)}"><td><code>${esc(r.run_id)}</code></td><td class="status s-${esc(r.status)}">${esc(r.status)}</td></tr>`).join("");
+    $("#runs tbody").innerHTML = runs.map(r => `<tr class="run" data-id="${esc(r.run_id)}"><td><code>${esc(r.run_id)}</code></td><td>${esc(r.workflow)}</td><td class="status s-${esc(r.status)}">${esc(r.status)}</td></tr>`).join("");
     document.querySelectorAll("tr.run").forEach(tr => tr.onclick = () => show(tr.dataset.id));
   } catch (e) { /* user without access sees an empty list */ }
 }
 async function show(id) {
   current = id;
   let v; try { v = await api("/api/runs/" + id); } catch (e) { $("#detail").innerHTML = `<section><div class="banner bad">${esc(e.message)}</div></section>`; return; }
-  const p = v.proposal; let html = `<section><h2>Run <code>${esc(v.run_id)}</code></h2>
+  const fields = Object.entries(v.request.meta).filter(([k]) => !["workflow","requester"].includes(k));
+  const p = v.proposal; let html = `<section><h2>Run <code>${esc(v.run_id)}</code> · ${esc(v.workflow)}</h2>
     <div>Status: <span class="status s-${esc(v.status)}">${esc(v.status)}</span> ${v.outcome.reason ? "(" + esc(v.outcome.reason) + ")" : ""}</div>
     <div class="muted">Trace <code>${esc(v.trace_id)}</code> · request <code>${esc(v.request.doc_id)}</code> version ${v.request.current_version}</div>
-    <p>${esc(v.request.summary)}</p>
-    <div class="muted">Filed under: ${esc(v.request.meta.filed_under || "not filed")} · policy: ${esc(v.request.meta.policy_ref || "none")}</div>
+    <p><b>${esc(v.request.title)}</b><br>${esc(v.request.summary)}</p>
+    <div class="muted">${fields.map(([k, val]) => `${esc(k)}: ${esc(val ?? "not set")}`).join(" · ")}</div>
+    <div class="muted">Action if approved: ${esc(v.action)}. Approval needs the ${esc(v.approver_role)} role.</div>
     <button class="secondary" id="edit">Edit request text</button> <button class="secondary" id="fresh">Start fresh review</button></section>`;
   if (p) {
-    const ev = Object.fromEntries(p.evidence.map(e => [e.chunk_id, e]));
+    const ev = Object.fromEntries(p.evidence_items.map(e => [e.chunk_id, e]));
     html += `<section><h2>Answer with citations</h2>` + p.claims.map((c, i) => `<div class="claim"><div>${esc(c.text)}</div>` +
       c.citations.map((ct, j) => `<span class="cite" data-t="ev-${i}-${j}">${esc(ct.doc_id)} v${ct.version}</span>`).join("") +
       c.citations.map((ct, j) => `<div class="evidence" id="ev-${i}-${j}"><b>${esc((ev[ct.chunk_id]||{}).title || "not visible to you")}</b><br>${esc((ev[ct.chunk_id]||{}).text || "")}<div class="muted"><code>${esc(ct.chunk_id)}</code></div></div>`).join("") + `</div>`).join("") +
@@ -119,8 +153,17 @@ async function show(id) {
   $("#fresh").onclick = async () => { try { const r = await api(`/api/runs/${id}/fresh-review`, {method:"POST"}); current = r.run_id; } catch (e) { alert("Refused: " + e.message); } setTimeout(refresh, 600); };
 }
 async function refresh() { await loadRuns(); if (current) await show(current); }
+const val = id => $("#" + id).value;
+const FORMS = {
+  repair: () => ["/api/requests", {summary: val("summary"), site: val("site")}],
+  variance: () => ["/api/finance/variance", {period: val("period"), category: val("category"), question: val("question")}],
+  grant: () => ["/api/grants/section", {program_id: val("program"), project_id: val("project")}],
+  email: () => ["/api/email/triage", {sender: val("sender"), subject: val("subject"), body: val("body")}],
+};
+$("#kind").onchange = () => document.querySelectorAll(".form").forEach(f => f.hidden = f.id !== "form-" + val("kind"));
 $("#submit").onclick = async () => {
-  try { const r = await api("/api/requests", {method:"POST", body: JSON.stringify({summary: $("#summary").value, site: $("#site").value})}); current = r.run_id; $("#submit-msg").textContent = "Submitted."; }
+  const [path, payload] = FORMS[val("kind")]();
+  try { const r = await api(path, {method:"POST", body: JSON.stringify(payload)}); current = r.run_id; $("#submit-msg").textContent = "Submitted."; }
   catch (e) { $("#submit-msg").textContent = "Refused: " + e.message; }
   setTimeout(refresh, 800);
 };

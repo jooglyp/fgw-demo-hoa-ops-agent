@@ -55,9 +55,7 @@ def build_gateway(
     allowed = sorted(t.name for t in registry.for_role(GATEWAY_ROLE, read_only=True))
     if allowed != sorted(EXPOSED):
         raise RuntimeError(f"gateway tools {sorted(EXPOSED)} do not match the registry {allowed}")
-    server = MCPServer(
-        "hoa-ops-agent-gateway", instructions="Read-only policy search for one run."
-    )
+    server = MCPServer("hoa-ops-agent-gateway", instructions="Read-only policy search for one run.")
 
     def call(name: str, ctx: Context, parsed: dict[str, Any]) -> dict[str, Any]:
         # Validate the arguments exactly as the caller sent them. The MCP layer drops

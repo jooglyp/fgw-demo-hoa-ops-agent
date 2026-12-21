@@ -29,7 +29,7 @@ curl -s http://127.0.0.1:8080/readyz
 Every failed run stores a reason code. Count them:
 
 ```bash
-curl -s -H "X-Demo-User: ops-dee" http://127.0.0.1:8080/api/runs \
+curl -s -H "X-Demo-User: board-dee" http://127.0.0.1:8080/api/runs \
   | python -c "import sys,json,collections; print(collections.Counter((r['status'], (r.get('outcome') or {}).get('reason')) for r in json.load(sys.stdin)).most_common())"
 ```
 

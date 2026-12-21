@@ -19,7 +19,7 @@ from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..domain import Principal, RepairRequest
+from ..domain import GrantSectionRequest, InboundEmail, Principal, RepairRequest, VarianceQuestion
 from ..errors import AccessDenied, AgentError, ExecutionRefused, InvalidRequest, NotFound
 from ..mcp_gateway import build_gateway
 from ..service import AgentService
@@ -136,15 +136,38 @@ def create_app(
     def list_identities() -> list[dict[str, Any]]:
         return list(identities.values())
 
-    @app.post("/api/requests", status_code=202)
-    def submit(body: RepairRequest, who: Principal = Depends(principal)) -> dict[str, str]:
+    def _submit(body: Any, who: Principal) -> dict[str, str]:
         with span("api.submit"):
             run_id = service.submit(body, who)
         return {"run_id": run_id, "request_doc_id": service.store.get_run(run_id)["request_doc_id"]}
 
+    @app.post("/api/requests", status_code=202)
+    def submit(body: RepairRequest, who: Principal = Depends(principal)) -> dict[str, str]:
+        """Contractor support: a repair request for a common-area asset."""
+        return _submit(body, who)
+
+    @app.post("/api/finance/variance", status_code=202)
+    def submit_variance(
+        body: VarianceQuestion, who: Principal = Depends(principal)
+    ) -> dict[str, str]:
+        """Financial analysis: one budget line in one period."""
+        return _submit(body, who)
+
+    @app.post("/api/grants/section", status_code=202)
+    def submit_grant(
+        body: GrantSectionRequest, who: Principal = Depends(principal)
+    ) -> dict[str, str]:
+        """Grant writing: a need statement for one project and one programme."""
+        return _submit(body, who)
+
+    @app.post("/api/email/triage", status_code=202)
+    def submit_email(body: InboundEmail, who: Principal = Depends(principal)) -> dict[str, str]:
+        """Email analysis: sort one inbound email."""
+        return _submit(body, who)
+
     @app.get("/api/runs")
-    def runs(_who: Principal = Depends(principal)) -> list[dict[str, Any]]:
-        return service.store.list_runs()
+    def runs(who: Principal = Depends(principal)) -> list[dict[str, Any]]:
+        return service.list_runs(who)
 
     @app.get("/api/runs/{run_id}")
     def run_detail(run_id: str, who: Principal = Depends(principal)) -> dict[str, Any]:
@@ -163,11 +186,7 @@ def create_app(
         """Start a new run on the current version of the same request."""
         old = service.store.get_run(run_id)
         requester = Principal.model_validate(old["principal"])
-        if (
-            who.principal_id != requester.principal_id
-            and "operator" not in who.roles
-            and "approver" not in who.roles
-        ):
+        if not service.can_view(old, who):
             raise AccessDenied(code="NOT_ALLOWED")
         return {"run_id": service.start_run(old["request_doc_id"], requester)}
 
@@ -186,8 +205,8 @@ def create_app(
 
     @app.get("/api/audit")
     def audit(
-        run_id: str | None = None, _who: Principal = Depends(principal)
+        run_id: str | None = None, who: Principal = Depends(principal)
     ) -> list[dict[str, Any]]:
-        return [e.model_dump(mode="json") for e in service.store.list_audit(run_id)]
+        return service.audit_for(run_id, who)
 
     return app

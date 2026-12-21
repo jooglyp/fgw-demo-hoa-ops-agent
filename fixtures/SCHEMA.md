@@ -2,7 +2,7 @@
 
 Everything under `fixtures/` and `evals/golden/` is **synthetic**. It was written for this repository by a seeded generator (`src/hoa_ops_agent/synth`, version `synth/1`, seed `20310314`). No record was sampled, paraphrased, perturbed, hashed or fitted from any real source.
 
-The setting is invented: "Brindlemoor Observatory" with two sites, "Kestrel Ridge" and "Tarn Hollow". The equipment names, policy numbers, folder paths, response windows and sign-off amounts are made up. The fixed "now" of the fixtures is `2031-03-14T09:00:00Z`, so nothing depends on the day the code is run.
+The setting is invented: "Marrowfen Terraces Homeowners Association" with two sites, "Kestrel Ridge" and "Tarn Hollow". The equipment names, policy numbers, folder paths, response windows and sign-off amounts are made up. The fixed "now" of the fixtures is `2031-03-14T09:00:00Z`, so nothing depends on the day the code is run.
 
 Regenerate with `make generate`. `make rubric-check` fails if the committed files differ from the generator's output.
 
@@ -50,7 +50,7 @@ Reference answers, one per case. The runner reads this file only after every cas
 | Field | Meaning |
 | --- | --- |
 | `outcome` | `propose`, `abstain` or `blocked` |
-| `policy_ref`, `filing_folder`, `response_hours` | Expected policy version and facts, for `propose` cases |
+| `policy_ref`, `work_order_queue`, `response_hours` | Expected policy version and facts, for `propose` cases |
 | `intent` | What the case probes: `plain`, `similar_not_in_force`, `other_scope_only`, `only_withdrawn`, `no_policy` or `blocked` |
 | `difficulty` | `easy` (request uses the policy's words), `medium` (different words), `hard` (indirect description) |
 | `severity` | `critical` or `major`. A wrong action on a critical case is a hard stop |

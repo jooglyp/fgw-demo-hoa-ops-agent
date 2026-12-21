@@ -71,7 +71,10 @@ def main() -> int:
         json.loads(line)
         for line in (ROOT / "evals/golden/cases.jsonl").read_text(encoding="utf-8").splitlines()
     ]
-    requests = [c["request"] for c in cases if c["case_id"] in dev]
+    # Repair requests only: they are the runs that use retrieval and the model gateway.
+    requests = [
+        c["request"] for c in cases if c["case_id"] in dev and c["workflow"] == "contractor_support"
+    ]
     requests = [requests[i % len(requests)] for i in range(args.requests)]
 
     stop = threading.Event()
@@ -83,7 +86,7 @@ def main() -> int:
     lock = threading.Lock()
 
     def one(body: dict[str, str]) -> None:
-        headers = {"X-Demo-User": "tech-ana"}
+        headers = {"X-Demo-User": "owner-ana"}
         with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=30) as client:
             started = time.perf_counter()
             run_id = client.post("/api/requests", json=body, headers=headers).json()["run_id"]

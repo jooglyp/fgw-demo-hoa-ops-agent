@@ -27,14 +27,14 @@ import httpx
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "http://127.0.0.1:8080"
 BAD_RELEASE = ROOT / "scripts" / "rollback_exercise.bad-release.yaml"
-ANA, CY = {"X-Demo-User": "tech-ana"}, {"X-Demo-User": "steward-cy"}
+ANA, CY = {"X-Demo-User": "owner-ana"}, {"X-Demo-User": "manager-cy"}
 REQUEST_1 = {
-    "summary": "The dome rotation drive motor stalls halfway round and the azimuth track is grinding.",
-    "site": "Kestrel Ridge site",
+    "summary": "The vehicle entry gate operator hums and the gate stays closed.",
+    "site": "North Terrace",
 }
 REQUEST_2 = {
-    "summary": "The dehumidifier in the plate archive vault keeps tripping its breaker.",
-    "site": "Tarn Hollow site",
+    "summary": "A fence panel on the perimeter fence is coming off the top rail.",
+    "site": "Fen Row",
 }
 SETTLED = {"awaiting_review", "failed", "abstained", "blocked", "executed", "refused"}
 

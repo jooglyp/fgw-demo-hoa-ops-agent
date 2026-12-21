@@ -42,7 +42,7 @@ Status values:
 | --- | --- | --- |
 | Decision bound to reviewer, action, request version, proposal digest and expiry | `approvals.record_decision`, ADR 0001 | Tested |
 | Executor rechecks state and refuses outdated approvals | `approvals.execute`, `tests/regression/test_stale_approval.py` | Tested |
-| Effect applied once under concurrency and replay | `store.apply_filing_effect`, `tests/regression/test_duplicate_execution.py` | Tested |
+| Effect applied once under concurrency and replay | `store.apply_effect`, `tests/regression/test_duplicate_execution.py` | Tested |
 | Review screen with evidence, exclusions and a diff | `api/static/review.html` | Tested through the API; the page itself has no browser tests |
 | Sign-in and role assignment from a directory | Not built. Header-based demo identity | Design |
 

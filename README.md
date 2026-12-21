@@ -2,11 +2,11 @@
 
 Grounded document review with human-approved actions. A demonstration project.
 
-> **Everything here is synthetic.** Brindlemoor Observatory, its policies, people and repair requests are invented for this repository. Nothing in it has run in production, served a customer or been deployed to a cloud account. It runs on one laptop.
+> **Everything here is synthetic.** Marrowfen Terraces Homeowners Association, its policies, people and repair requests are invented for this repository. Nothing in it has run in production, served a customer or been deployed to a cloud account. It runs on one laptop.
 
 ## The task
 
-A technician at a fictional observatory submits a repair request. Which policy applies, and where should the request be filed?
+A technician at a fictional homeowners association submits a repair request. Which policy applies, and where should the request be filed?
 
 The corpus is built to make that harder than a lookup: for most equipment there are two versions of the policy, one expired with an older folder; some policies are not in force yet; some were withdrawn; and some belong to a department the requester may not read.
 
@@ -38,12 +38,12 @@ make walkthrough   # demo, regression tests, evaluation and comparisons with kno
    run run_aad81ea582ae42d7: status=awaiting_review
    answer:
      - POL-3305 version 2 covers this equipment.  [POL-3305@v2#w60o15-1]
-     - The request record is filed in records/facilities/dome-drive/open.  [POL-3305@v2#w60o15-2]
+     - The request record is filed in work-orders/facilities/dome-drive/open.  [POL-3305@v2#w60o15-2]
    evidence selection:
      - POL-3305@v1#w60o15-1: EXCLUDED_EXPIRED
      - POL-3305@v2#w60o15-1: SELECTED
    proposed change:
-     - filed_under: None -> records/facilities/dome-drive/open
+     - work_order_queue: None -> work-orders/facilities/dome-drive/open
 
 == 2. Denials
    a request that contains a credential is stopped before any model call:
@@ -55,7 +55,7 @@ make walkthrough   # demo, regression tests, evaluation and comparisons with kno
 
 == 6. The policy changes after the proposal was written
    status=refused reason=EVIDENCE_CHANGED
-   fresh review cites POL-7414 version 3 and proposes records/facilities/lodge-plumbing/open-rev3
+   fresh review cites POL-7414 version 3 and proposes work-orders/facilities/lodge-plumbing/open-rev3
    status=executed
 ```
 
@@ -67,8 +67,8 @@ With `make serve` running:
 
 ```bash
 curl -s -X POST http://127.0.0.1:8080/api/requests \
-  -H 'Content-Type: application/json' -H 'X-Demo-User: tech-ana' \
-  -d '{"summary": "The dome rotation drive motor stalls halfway round and the azimuth track is grinding.", "site": "Kestrel Ridge site"}'
+  -H 'Content-Type: application/json' -H 'X-Demo-User: owner-ana' \
+  -d '{"summary": "The dome rotation drive motor stalls halfway round and the azimuth track is grinding.", "site": "North Terrace"}'
 ```
 
 ```json
@@ -76,7 +76,7 @@ curl -s -X POST http://127.0.0.1:8080/api/requests \
 ```
 
 ```bash
-curl -s -H 'X-Demo-User: steward-cy' http://127.0.0.1:8080/api/runs/run_fe28cb0dbb5048b6
+curl -s -H 'X-Demo-User: manager-cy' http://127.0.0.1:8080/api/runs/run_fe28cb0dbb5048b6
 ```
 
 Response, shortened:
@@ -86,18 +86,18 @@ Response, shortened:
   "run_id": "run_fe28cb0dbb5048b6",
   "status": "awaiting_review",
   "proposal": {
-    "action": "file_request",
+    "action": "open_work_order",
     "resource": {"doc_id": "REQ-2976BD34B2A54B11", "version": 1},
     "policy_ref": {"doc_id": "POL-3305", "version": 2},
-    "filing_folder": "records/facilities/dome-drive/open",
+    "work_order_queue": "work-orders/facilities/dome-drive/open",
     "claims": [
       {"kind": "policy_applies", "text": "POL-3305 version 2 covers this equipment.",
        "citations": [{"doc_id": "POL-3305", "version": 2, "chunk_id": "POL-3305@v2#w60o15-1"}]},
-      {"kind": "filing_location", "text": "The request record is filed in records/facilities/dome-drive/open.",
+      {"kind": "contractor_queue", "text": "The request record is filed in work-orders/facilities/dome-drive/open.",
        "citations": [{"doc_id": "POL-3305", "version": 2, "chunk_id": "POL-3305@v2#w60o15-2"}]}
     ],
     "digest": "7c35d1024903055c5001a5518f1ea7a061c9dfeaab34b1e2495df43ceaa32c4e",
-    "diff": {"lines": [{"field": "filed_under", "before": null, "after": "records/facilities/dome-drive/open"}]},
+    "diff": {"lines": [{"field": "work_order_queue", "before": null, "after": "work-orders/facilities/dome-drive/open"}]},
     "selection": [
       {"chunk_id": "POL-3305@v1#w60o15-1", "selected": false, "reason": "EXCLUDED_EXPIRED"},
       {"chunk_id": "POL-3305@v2#w60o15-1", "selected": true, "reason": "SELECTED", "tokens": 95}
@@ -111,7 +111,7 @@ A reviewer approves by sending the digest back. The requester cannot approve the
 
 ```bash
 curl -s -X POST http://127.0.0.1:8080/api/runs/run_fe28cb0dbb5048b6/decision \
-  -H 'Content-Type: application/json' -H 'X-Demo-User: steward-cy' \
+  -H 'Content-Type: application/json' -H 'X-Demo-User: manager-cy' \
   -d '{"action": "approve", "proposal_digest": "7c35d1024903055c5001a5518f1ea7a061c9dfeaab34b1e2495df43ceaa32c4e"}'
 ```
 

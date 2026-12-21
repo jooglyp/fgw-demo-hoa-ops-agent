@@ -1,7 +1,9 @@
 [
-  {"principal_id": "tech-ana", "display": "Ana, facilities technician (fictional)", "scopes": ["facilities"], "roles": ["requester"]},
-  {"principal_id": "host-bo", "display": "Bo, visitor host (fictional)", "scopes": ["visitor-services"], "roles": ["requester"]},
-  {"principal_id": "steward-cy", "display": "Cy, site steward and approver (fictional)", "scopes": ["facilities", "visitor-services"], "roles": ["requester", "approver"]},
-  {"principal_id": "ops-dee", "display": "Dee, operations lead, approver and operator (fictional)", "scopes": ["facilities", "visitor-services", "collections"], "roles": ["approver", "operator"]},
-  {"principal_id": "clerk-eli", "display": "Eli, accounts clerk (fictional)", "scopes": ["finance"], "roles": ["requester"]}
+  {"principal_id": "owner-ana", "display": "Ana, homeowner on Fen Row (fictional)", "scopes": ["common-areas"], "roles": ["requester"]},
+  {"principal_id": "owner-bo", "display": "Bo, homeowner and pool volunteer (fictional)", "scopes": ["amenities"], "roles": ["requester"]},
+  {"principal_id": "manager-cy", "display": "Cy, community manager and approver (fictional)", "scopes": ["common-areas", "amenities", "office"], "roles": ["requester", "approver"]},
+  {"principal_id": "board-dee", "display": "Dee, board president, approver and operator (fictional)", "scopes": ["common-areas", "amenities", "reserve-projects", "finance", "grants", "office"], "roles": ["approver", "operator", "board"]},
+  {"principal_id": "owner-eli", "display": "Eli, homeowner asking about their own unit (fictional)", "scopes": ["private-lot"], "roles": ["requester"]},
+  {"principal_id": "treasurer-fay", "display": "Fay, board treasurer (fictional)", "scopes": ["finance", "grants"], "roles": ["requester", "treasurer"]},
+  {"principal_id": "clerk-gus", "display": "Gus, office assistant (fictional)", "scopes": ["finance", "grants", "office"], "roles": ["requester"]}
 ]

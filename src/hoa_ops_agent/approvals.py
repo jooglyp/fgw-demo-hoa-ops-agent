@@ -1,9 +1,9 @@
-"""Validation, diff preview, review decisions and the deterministic executor.
+"""Diff preview, review decisions and the deterministic executor.
 
 The model's part ends when it has written a draft. Everything in this module
-is ordinary code:
+is ordinary code, and it is the same code for every workflow:
 
-- ``validate_draft`` checks the draft against the evidence packet and the store.
+- ``build_proposal`` turns a validated draft into the proposal a reviewer sees.
 - ``record_decision`` binds a human decision to the reviewer, the action, the
   resource version, the proposal digest and an expiry time.
 - ``execute`` re-checks all of that against current state and applies the
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Any, Literal
 
 from .clock import Clock
 from .domain import (
@@ -29,111 +29,41 @@ from .domain import (
     EvidencePacket,
     Principal,
     Proposal,
-    ProposalDraft,
     RunStatus,
-    ValidationIssue,
-    ValidationResult,
 )
 from .errors import AccessDenied, ExecutionRefused, InvalidRequest, NotFound
 from .retrieval.packet import in_force
 from .store import Store, new_id
 from .telemetry import span, trace_id_of
+from .workflows import SPECS, WorkflowSpec, spec_for
+from .workflows.contractor import validate_draft
 
-FOLDER_ROOT = "records/"
-REQUIRED_CLAIMS = ("policy_applies", "filing_location")
-APPLIES_HEADING = "Applies to. Requests about"
-APPROVER_ROLE = "approver"
-
-
-def validate_draft(
-    draft: ProposalDraft, packet: EvidencePacket, scopes: list[str], as_of: datetime, store: Store
-) -> ValidationResult:
-    issues: list[ValidationIssue] = []
-
-    def issue(code: str, detail: str = "") -> None:
-        issues.append(ValidationIssue(code=code, detail=detail))
-
-    if draft.outcome == "abstain":
-        if draft.policy_ref or draft.filing_folder or draft.claims:
-            issue("ABSTAIN_WITH_ACTION")
-        return ValidationResult(ok=not issues, issues=issues)
-
-    if draft.policy_ref is None or not draft.filing_folder:
-        issue("MISSING_ACTION_FIELDS")
-        return ValidationResult(ok=False, issues=issues)
-
-    by_chunk = {i.chunk_id: i for i in packet.items}
-    kinds = [c.kind for c in draft.claims]
-    if len(kinds) != len(set(kinds)):
-        issue("DUPLICATE_CLAIM_KIND")
-    for required in REQUIRED_CLAIMS:
-        if required not in kinds:
-            issue("MISSING_REQUIRED_CLAIM", required)
-    for claim in draft.claims:
-        if not claim.citations:
-            issue("CLAIM_WITHOUT_CITATION", claim.kind)
-        for cit in claim.citations:
-            item = by_chunk.get(cit.chunk_id)
-            if item is None or item.doc_id != cit.doc_id or item.version != cit.version:
-                issue("CITATION_NOT_IN_PACKET", cit.chunk_id)
-
-    ref = draft.policy_ref
-    policy_items = [i for i in packet.items if i.doc_id == ref.doc_id and i.version == ref.version]
-    if not policy_items:
-        issue("POLICY_NOT_IN_PACKET", f"{ref.doc_id}@v{ref.version}")
-    try:
-        policy = store.get_document(ref.doc_id, ref.version)
-    except NotFound:
-        issue("POLICY_NOT_FOUND", f"{ref.doc_id}@v{ref.version}")
-    else:
-        if policy.kind != "policy":
-            issue("POLICY_NOT_FOUND", ref.doc_id)
-        if policy.scope not in scopes:
-            issue("POLICY_OUT_OF_SCOPE", policy.scope)
-        reason = in_force(policy.valid_from, policy.valid_to, as_of)
-        if reason:
-            issue("POLICY_NOT_IN_FORCE", reason)
-
-    # "This policy applies" must rest on the section that says what the policy applies to.
-    # A fault description or a "does not apply to" sentence in some other chunk is not enough.
-    applies = next((c for c in draft.claims if c.kind == "policy_applies"), None)
-    if applies is not None and not any(
-        APPLIES_HEADING in by_chunk[c.chunk_id].text
-        for c in applies.citations
-        if c.chunk_id in by_chunk and (c.doc_id, c.version) == (ref.doc_id, ref.version)
-    ):
-        issue("APPLIES_SECTION_NOT_CITED")
-
-    folder = draft.filing_folder
-    if not folder.startswith(FOLDER_ROOT) or ".." in folder or " " in folder:
-        issue("FOLDER_NOT_ALLOWED")
-    if not any(folder in i.text for i in policy_items):
-        issue("FOLDER_NOT_IN_EVIDENCE")
-    filing = next((c for c in draft.claims if c.kind == "filing_location"), None)
-    if filing is not None and not any(
-        folder in by_chunk[c.chunk_id].text for c in filing.citations if c.chunk_id in by_chunk
-    ):
-        issue("FOLDER_CLAIM_NOT_SUPPORTED")
-    return ValidationResult(ok=not issues, issues=issues)
+__all__ = ["build_proposal", "execute", "preview_diff", "record_decision", "validate_draft"]
 
 
 def build_proposal(
     run_id: str,
-    draft: ProposalDraft,
+    spec: WorkflowSpec,
+    draft: Any,
     packet: EvidencePacket,
     request_doc: Document,
+    scopes: list[str],
     proposer: str,
     now: datetime,
+    store: Store,
 ) -> Proposal:
-    assert draft.policy_ref is not None and draft.filing_folder is not None
+    """Turn a draft that passed validation into a proposal. The workflow decides the fields."""
+    changes, evidence, claims = spec.parts(draft, packet, request_doc, scopes, now, store)
     return Proposal(
         proposal_id=new_id("prop"),
         run_id=run_id,
         proposer=proposer,
+        workflow=spec.name,  # pyright: ignore[reportArgumentType]
+        action=spec.action,
         resource=request_doc.ref(),
-        policy_ref=draft.policy_ref,
-        filing_folder=draft.filing_folder,
-        claims=draft.claims,
+        changes=changes,
+        evidence=evidence,
+        claims=claims,
         packet_id=packet.packet_id,
         created_at=now,
     )
@@ -142,16 +72,15 @@ def build_proposal(
 def preview_diff(proposal: Proposal, store: Store) -> DiffPreview:
     """Show what approval would change, compared with the resource as it is now."""
     current = store.get_document(proposal.resource.doc_id)
-    policy = f"{proposal.policy_ref.doc_id}@v{proposal.policy_ref.version}"
     return DiffPreview(
         resource=current.ref(),
         lines=[
             DiffLine(
-                field="filed_under",
-                before=current.meta.get("filed_under"),
-                after=proposal.filing_folder,
-            ),
-            DiffLine(field="policy_ref", before=current.meta.get("policy_ref"), after=policy),
+                field=name,
+                before=None if current.meta.get(name) is None else str(current.meta.get(name)),
+                after=value,
+            )
+            for name, value in proposal.changes.items()
         ],
     )
 
@@ -192,8 +121,13 @@ def record_decision(
         if found is None:
             raise refuse(NotFound(code="PROPOSAL_NOT_FOUND"))
         proposal, _packet = found
-        if APPROVER_ROLE not in reviewer.roles:
+        spec = SPECS[proposal.workflow]
+        if spec.approver_role not in reviewer.roles:
             raise refuse(AccessDenied(code="REVIEWER_ROLE_REQUIRED"))
+        # A reviewer cannot approve what they are not allowed to read.
+        for ref in proposal.evidence:
+            if store.get_document(ref.doc_id, ref.version).scope not in reviewer.scopes:
+                raise refuse(AccessDenied(code="REVIEWER_SCOPE_REQUIRED"))
         if reviewer.principal_id == proposal.proposer or reviewer.principal_id.startswith("model:"):
             raise refuse(AccessDenied(code="PROPOSER_CANNOT_APPROVE"))
         if reviewer.principal_id == run["principal"]["principal_id"]:
@@ -244,11 +178,13 @@ def execute(
 ) -> Effect:
     """Apply an approved proposal, or refuse with a reason code.
 
-    Checks, in order: the approval exists, belongs to the run that asked, and is an approval; the effect has
-    not already been applied (a replay returns the first result); the approval
-    is active and unexpired; it is bound to this proposal, run and resource
-    version; the resource has not changed; the cited policy version is still
-    the one in force; the proposal still passes validation.
+    Checks, in order: the approval exists, belongs to the run that asked, and is an
+    approval; the effect has not already been applied (a replay returns the first
+    result); the approval is active and unexpired; it is bound to this proposal, run
+    and resource version; the resource has not changed; every document version the
+    proposal rests on is still the one in force; the proposed fields are ones the
+    workflow may set; the proposal still passes the workflow's validation and the
+    workflow, asked again now, would propose the same change.
     """
     approval = store.get_approval(approval_id)
     run = store.get_run(approval.run_id)
@@ -294,32 +230,28 @@ def execute(
             raise refuse("RESOURCE_MISMATCH")
         if store.current_version(proposal.resource.doc_id) != proposal.resource.version:
             raise refuse("RESOURCE_CHANGED")
-        if _evidence_changed(store, proposal.policy_ref, now):
+        if any(_evidence_changed(store, ref, now) for ref in proposal.evidence):
             raise refuse("EVIDENCE_CHANGED")
+        request_doc = store.get_document(proposal.resource.doc_id, proposal.resource.version)
+        spec = spec_for(request_doc)
+        if spec.name != proposal.workflow or spec.action != proposal.action:
+            raise refuse("WORKFLOW_MISMATCH")
+        if not proposal.changes or not set(proposal.changes) <= set(spec.change_fields):
+            raise refuse("CHANGE_NOT_ALLOWED")
         found = store.proposal_for_run(proposal.run_id)
         assert found is not None
         packet = EvidencePacket.model_validate_json(found[1])
-        draft = ProposalDraft(
-            outcome="propose",
-            policy_ref=proposal.policy_ref,
-            filing_folder=proposal.filing_folder,
-            claims=proposal.claims,
-        )
         scopes = as_of_scopes if as_of_scopes is not None else list(run["principal"]["scopes"])
-        if not validate_draft(draft, packet, scopes, now, store).ok:
+        if not _still_valid(spec, proposal, packet, request_doc, scopes, now, store):
             raise refuse("PREREQUISITE_FAILED")
         try:
-            effect = store.apply_filing_effect(
+            effect = store.apply_effect(
                 effect_key=effect_key,
                 run_id=approval.run_id,
                 approval_id=approval_id,
                 doc_id=proposal.resource.doc_id,
                 from_version=proposal.resource.version,
-                meta_changes={
-                    "filed_under": proposal.filing_folder,
-                    "policy_ref": f"{proposal.policy_ref.doc_id}@v{proposal.policy_ref.version}",
-                    "filed_by_run": approval.run_id,
-                },
+                meta_changes={**proposal.changes, "applied_by_run": approval.run_id},
                 now=now,
             )
         except ExecutionRefused as exc:
@@ -341,6 +273,26 @@ def execute(
         return effect
 
 
+def _still_valid(
+    spec: WorkflowSpec,
+    proposal: Proposal,
+    packet: EvidencePacket,
+    request_doc: Document,
+    scopes: list[str],
+    now: datetime,
+    store: Store,
+) -> bool:
+    """Validate the stored proposal again and ask the workflow what it would propose now."""
+    try:
+        draft = spec.redraft(proposal)
+        if not spec.validate(draft, packet, request_doc, scopes, now, store).ok:
+            return False
+        changes, evidence, _claims = spec.parts(draft, packet, request_doc, scopes, now, store)
+    except (AssertionError, KeyError, ValueError, NotFound):
+        return False
+    return changes == proposal.changes and evidence == proposal.evidence
+
+
 def _evidence_changed(store: Store, ref: DocRef, now: datetime) -> bool:
     try:
         cited = store.get_document(ref.doc_id, ref.version)
@@ -348,7 +300,7 @@ def _evidence_changed(store: Store, ref: DocRef, now: datetime) -> bool:
         return True
     if in_force(cited.valid_from, cited.valid_to, now):
         return True
-    # A newer version of the same policy that is already in force also counts as a change.
+    # A newer version of the same document that is already in force also counts as a change.
     for version in range(ref.version + 1, store.current_version(ref.doc_id) + 1):
         newer = store.get_document(ref.doc_id, version)
         if in_force(newer.valid_from, newer.valid_to, now) is None:

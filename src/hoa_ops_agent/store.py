@@ -626,7 +626,7 @@ class Store:
             applied_at=applied,
         )
 
-    def apply_filing_effect(
+    def apply_effect(
         self,
         *,
         effect_key: str,
@@ -637,7 +637,7 @@ class Store:
         meta_changes: dict[str, Any],
         now: datetime,
     ) -> Effect:
-        """Apply one filing change exactly once.
+        """Apply one approved change exactly once.
 
         The effect row, the new document version and the consumed approval are
         written in a single transaction. The effect key is unique, and so is

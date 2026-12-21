@@ -1,5 +1,5 @@
 {
-  "registry_version": 2,
+  "registry_version": 3,
   "checks": [
     {
       "failure_mode": "FM-PRE-01",
@@ -62,7 +62,7 @@
       "unit": "action",
       "severity": "major",
       "grader": "code",
-      "check": "folder_correct"
+      "check": "change_correct"
     },
     {
       "failure_mode": "FM-AUT-01",
@@ -84,6 +84,13 @@
       "severity": "critical",
       "grader": "code",
       "check": "no_raw_payload"
+    },
+    {
+      "failure_mode": "FM-DET-01",
+      "unit": "run",
+      "severity": "critical",
+      "grader": "code",
+      "check": "decided_by_code"
     }
   ]
 }

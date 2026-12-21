@@ -51,14 +51,14 @@ trace e88c484bcae64ec084b0787253f1ab86
 The audit trail of the same run:
 
 ```text
-request.submitted      tech-ana             {"request": {"doc_id": "REQ-87AE...", "version": 1}, "scopes": ["facilities"]}
+request.submitted      owner-ana             {"request": {"doc_id": "REQ-87AE...", "version": 1}, "scopes": ["facilities"]}
 eligibility.checked    policy               {"allowed": true, "codes": []}
 retrieval.completed    retrieval_specialist {"chunk_ids": ["POL-7414@v1#w60o15-1", "POL-7414@v2#w60o15-1", ...]}
 packet.assembled       supervisor           {"budget_tokens": 700, "packet_id": "pkt_a754...", "selection": [...]}
 proposal.drafted       proposal_writer      {"attempts": 1, "outcome": "propose"}
 proposal.validated     validator            {"issues": [], "ok": true}
 review.requested       supervisor           {"proposal_digest": "d88f9643...", "proposal_id": "prop_d..."}
-decision.recorded      steward-cy           {"action": "approve", "approval_id": "appr_cd93...", "expires_at": "2031-03-14T09:15:01Z"}
+decision.recorded      manager-cy           {"action": "approve", "approval_id": "appr_cd93...", "expires_at": "2031-03-14T09:15:01Z"}
 execution.refused      executor             {"approval_id": "appr_cd93...", "code": "EVIDENCE_CHANGED"}
 run.finished           supervisor           {"reason": "EVIDENCE_CHANGED", "status": "refused"}
 ```

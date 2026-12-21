@@ -18,9 +18,9 @@ from .errors import BudgetExceeded
 from .retrieval.packet import SELECTION_RULES_VERSION, PacketConfig
 from .retrieval.text import ChunkingConfig
 
-HARNESS_VERSION = "harness/1"
+HARNESS_VERSION = "harness/2"
 ELIGIBILITY_POLICY_VERSION = "eligibility/1"
-TOOL_REGISTRY_VERSION = "tools/1"
+TOOL_REGISTRY_VERSION = "tools/2"
 
 # Illustrative prices used only to turn token counts into a spend figure.
 # They are assumptions, not quotes from any provider.
@@ -30,9 +30,7 @@ ASSUMED_PRICE_PER_1K_OUTPUT = 0.0015
 
 def load_prompt(name: str) -> str:
     return (
-        resources.files("hoa_ops_agent.prompts")
-        .joinpath(f"{name}.txt")
-        .read_text(encoding="utf-8")
+        resources.files("hoa_ops_agent.prompts").joinpath(f"{name}.txt").read_text(encoding="utf-8")
     )
 
 
@@ -65,6 +63,9 @@ class HarnessConfig:
     # "select_then_write": a coverage decision first, then the writer sees the chosen policy only.
     writer_mode: str = "single"
     select_prompt: str = "select_v1"
+    finance_prompt: str = "finance_v1"
+    grant_prompt: str = "grant_v1"
+    email_prompt: str = "email_v1"
 
     def manifest(self, model_id: str, embedder: str, reranker: str) -> dict[str, Any]:
         return {
@@ -91,6 +92,9 @@ class HarnessConfig:
                     if self.writer_mode == "select_then_write"
                     else {}
                 ),
+                "finance": prompt_id(self.finance_prompt),
+                "grant": prompt_id(self.grant_prompt),
+                "email": prompt_id(self.email_prompt),
             },
             "model_adapter": model_id,
             "output_contract": OUTPUT_CONTRACT_VERSION,

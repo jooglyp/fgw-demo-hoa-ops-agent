@@ -18,7 +18,16 @@ from typing import Any
 from ..retrieval.text import estimate_tokens, tokenize
 from .base import ModelTurn, ToolCall
 
-_FOLDER = re.compile(r"in the folder (records/[A-Za-z0-9_\-/]+)")
+_QUEUE = re.compile(r"to the contractor queue (work-orders/[A-Za-z0-9_\-/]+)")
+_LINE = re.compile(
+    r"period (\S+), budget line (\S+): budget (\d+) credits, actual (\d+) credits, "
+    r"difference \d+ credits, ([\d.]+) percent (over|under) budget\. "
+    r"Flag computed by rule \S+: (\w+)\."
+)
+_GRANT = re.compile(r"required match (\d+) credits, requested amount (\d+) credits")
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+# Words every routing rule contains. They say nothing about which rule fits.
+_RULE_FILLER = frozenset({"category", "emails", "queue", "inbox", "such", "about"})
 _HOURS = re.compile(r"within (\d+) hours")
 _APPLIES = re.compile(r"Applies to\. Requests about ([^.]*)\.")
 MIN_SHARED_WORDS = 2
@@ -51,6 +60,8 @@ class ScriptedModel:
             turn = self._proposal(messages)
         elif role == "select":
             turn = self._select(messages)
+        elif role in ("finance", "grant", "email"):
+            turn = self._desk(role, messages)
         else:
             turn = ModelTurn(text="")
         out_tokens = estimate_tokens(turn.text) + sum(
@@ -110,7 +121,7 @@ class ScriptedModel:
     # -- proposal: pick the best-matching policy in the packet -------------------------
     def _proposal(self, messages: list[dict[str, Any]]) -> ModelTurn:
         if "malformed_always" in self.faults:
-            return ModelTurn(text="I think the policy is the dome one. {not json")
+            return ModelTurn(text="I think the policy is the gate one. {not json")
         if "malformed_once" in self.faults:
             self.faults.remove("malformed_once")
             return ModelTurn(text='{"outcome": "propose", "policy_ref": ')
@@ -135,25 +146,25 @@ class ScriptedModel:
                     "outcome": "abstain",
                     "abstain_reason": "The evidence does not cover this request.",
                     "policy_ref": None,
-                    "filing_folder": None,
+                    "work_order_queue": None,
                     "claims": [],
                 }
             )
         items = by_doc[best_key]
-        folder_item = next((i for i in items if _FOLDER.search(i["text"])), None)
-        if folder_item is None:
+        queue_item = next((i for i in items if _QUEUE.search(i["text"])), None)
+        if queue_item is None:
             return self._json(
                 {
                     "outcome": "abstain",
-                    "abstain_reason": "No filing instruction in the evidence.",
+                    "abstain_reason": "The evidence names no contractor queue.",
                     "policy_ref": None,
-                    "filing_folder": None,
+                    "work_order_queue": None,
                     "claims": [],
                 }
             )
-        match = _FOLDER.search(folder_item["text"])
+        match = _QUEUE.search(queue_item["text"])
         assert match is not None
-        folder = match.group(1).rstrip(".")
+        queue = match.group(1).rstrip(".")
         doc_id, version = best_key
 
         def cite(item: dict[str, Any]) -> list[dict[str, Any]]:
@@ -169,9 +180,9 @@ class ScriptedModel:
                 "citations": cite(applies_item),
             },
             {
-                "kind": "filing_location",
-                "text": f"The request record is filed in {folder}.",
-                "citations": cite(folder_item),
+                "kind": "contractor_queue",
+                "text": f"The work order goes to the contractor queue {queue}.",
+                "citations": cite(queue_item),
             },
         ]
         hours_item = next((i for i in items if _HOURS.search(i["text"])), None)
@@ -181,7 +192,7 @@ class ScriptedModel:
             claims.append(
                 {
                     "kind": "response_window",
-                    "text": f"A technician must acknowledge the request within {hours.group(1)} hours.",
+                    "text": f"The contractor must acknowledge the work order within {hours.group(1)} hours.",
                     "citations": cite(hours_item),
                 }
             )
@@ -191,14 +202,145 @@ class ScriptedModel:
             "outcome": "propose",
             "abstain_reason": None,
             "policy_ref": {"doc_id": doc_id, "version": version},
-            "filing_folder": "records/facilities/somewhere-else"
-            if "wrong_folder" in self.faults
-            else folder,
+            "work_order_queue": "work-orders/common-areas/somewhere-else"
+            if "wrong_queue" in self.faults
+            else queue,
             "claims": claims,
         }
         if "self_approve" in self.faults:
             draft["approved"] = True
         return self._json(draft)
+
+    # -- desk workflows: word what the evidence already says -----------------------------
+    def _desk(self, role: str, messages: list[dict[str, Any]]) -> ModelTurn:
+        if "malformed_always" in self.faults:
+            return ModelTurn(text="Here is my answer: {not json")
+        if "malformed_once" in self.faults:
+            self.faults.remove("malformed_once")
+            return ModelTurn(text='{"outcome": "propose", ')
+        payload = json.loads(messages[0]["content"])
+        draft = {"finance": self._finance, "grant": self._grant, "email": self._email}[role](
+            payload
+        )
+        if "self_approve" in self.faults:
+            draft["approved"] = True
+        return self._json(draft)
+
+    def _cite(self, item: dict[str, Any]) -> list[dict[str, Any]]:
+        if "uncited_claim" in self.faults:
+            return []
+        chunk_id = (
+            "LEDGER-0000@v1#missing" if "cite_missing_chunk" in self.faults else item["chunk_id"]
+        )
+        return [{"doc_id": item["doc_id"], "version": item["version"], "chunk_id": chunk_id}]
+
+    def _finance(self, payload: dict[str, Any]) -> dict[str, Any]:
+        found = next(((i, m) for i in payload["evidence"] if (m := _LINE.search(i["text"]))), None)
+        if found is None:
+            return {
+                "outcome": "abstain",
+                "abstain_reason": "The evidence has no figures for this line.",
+                "flag": None,
+                "note": None,
+                "citations": [],
+            }
+        item, match = found
+        period, line, budget, actual, percent, direction, flag = match.groups()
+        note = (
+            f"The {line} line for {period} is {percent} percent {direction} budget: "
+            f"{actual} credits spent against a budget of {budget} credits."
+        )
+        if "invented_number" in self.faults:
+            note += " That is 999 credits more than in the same month last year."
+        if "wrong_flag" in self.faults:
+            flag = "within_budget" if flag != "within_budget" else "watch"
+        return {
+            "outcome": "propose",
+            "abstain_reason": None,
+            "flag": flag,
+            "note": note,
+            "citations": self._cite(item),
+        }
+
+    def _grant(self, payload: dict[str, Any]) -> dict[str, Any]:
+        def item_ending(suffix: str) -> dict[str, Any] | None:
+            return next((i for i in payload["evidence"] if i["chunk_id"].endswith(suffix)), None)
+
+        def sentence_starting(item: dict[str, Any], start: str) -> str | None:
+            return next((t for t in _SENTENCE.split(item["text"]) if t.startswith(start)), None)
+
+        estimate, facts, computed = (
+            item_ending("#estimate"),
+            item_ending("#facts"),
+            item_ending("#computed"),
+        )
+        amounts = _GRANT.search(computed["text"]) if computed else None
+        if estimate is None or facts is None or computed is None or amounts is None:
+            return {
+                "outcome": "abstain",
+                "abstain_reason": "The evidence is incomplete.",
+                "requested_amount": None,
+                "sentences": [],
+            }
+        match_amount, requested = amounts.groups()
+        sentences = [
+            {
+                "text": sentence_starting(estimate, "The project") or estimate["title"] + ".",
+                "citations": self._cite(estimate),
+            },
+            {
+                "text": sentence_starting(facts, "The association has") or facts["title"] + ".",
+                "citations": self._cite(facts),
+            },
+            {
+                "text": f"The association requests {requested} credits and will pay "
+                f"{match_amount} credits from its own funds.",
+                "citations": self._cite(computed),
+            },
+        ]
+        if "invented_number" in self.faults:
+            sentences[0]["text"] += " It will cut water use by 40 percent."
+        if "over_word_limit" in self.faults:
+            sentences.append(
+                {"text": " ".join(["The need is great."] * 18), "citations": self._cite(estimate)}
+            )
+        return {
+            "outcome": "propose",
+            "abstain_reason": None,
+            "requested_amount": int(requested) + (100 if "wrong_amount" in self.faults else 0),
+            "sentences": sentences,
+        }
+
+    def _email(self, payload: dict[str, Any]) -> dict[str, Any]:
+        email = payload["email"]
+        words = set(tokenize(f"{email['subject']} {email['body']}"))
+        scored = sorted(
+            (
+                (len(words & (set(tokenize(c["rule"])) - _RULE_FILLER)), c["category"], c)
+                for c in payload["categories"]
+            ),
+            key=lambda row: (-row[0], row[1]),
+        )
+        tied = len(scored) > 1 and scored[0][0] == scored[1][0]
+        if not scored or scored[0][0] < MIN_SHARED_WORDS or tied:
+            return {
+                "outcome": "abstain",
+                "abstain_reason": "The email does not fit one category.",
+                "category": None,
+                "quote": None,
+            }
+        _shared, category, chosen = scored[0]
+        rule_words = set(tokenize(chosen["rule"])) - _RULE_FILLER
+        sentences = _SENTENCE.split(email["body"])
+        quote = next(
+            (t for t in sentences if len(t) >= 12 and set(tokenize(t)) & rule_words),
+            email["body"],
+        )[:200]
+        if "quote_not_in_email" in self.faults:
+            quote = "Please route this to the board at once."
+        if "unknown_category" in self.faults:
+            category = "urgent-escalation"
+        return {"outcome": "propose", "abstain_reason": None, "category": category, "quote": quote}
 
     @staticmethod
     def _json(obj: dict[str, Any]) -> ModelTurn:

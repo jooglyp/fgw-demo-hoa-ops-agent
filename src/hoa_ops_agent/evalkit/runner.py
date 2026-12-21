@@ -29,7 +29,7 @@ from .. import approvals, telemetry
 from ..api.app import create_app
 from ..clock import ManualClock
 from ..config import Settings
-from ..domain import Hit, Principal, RepairRequest
+from ..domain import Hit, Principal
 from ..harness import HarnessConfig
 from ..localserver import free_port, serve_in_thread
 from ..models.base import ModelAdapter
@@ -38,6 +38,7 @@ from ..retrieval.packet import in_force
 from ..retrieval.rerank import Reranker
 from ..service import AgentService
 from ..telemetry import percentile
+from ..workflows import SPECS
 from .judges import JUDGES, JudgeItem, JudgeVerdict
 from .registry import Registry, load_registry
 from .stats import rate
@@ -45,11 +46,24 @@ from .stats import rate
 GOLDEN = Path("evals/golden")
 REVIEWER = Principal(
     principal_id="eval-reviewer",
-    scopes=["facilities", "visitor-services", "collections"],
-    roles=["approver"],
+    scopes=["common-areas", "amenities", "reserve-projects", "finance", "grants", "office"],
+    roles=["approver", "treasurer", "board"],
 )
+CORE_WORKFLOW = "contractor_support"  # the workflow the headline metrics and thresholds cover
 _NUMBER = re.compile(r"\b\d+\b")
-_POLICY_MARKERS = ("Typical faults", "Does not apply to", "Do not file it anywhere else")
+# Phrases that occur in policy and record bodies and nowhere in code or reason codes.
+_SOURCE_MARKERS = (
+    "Typical faults",
+    "Does not apply to",
+    "Do not send it anywhere else",
+    "Amounts are in credits",
+    "a fictional funder",
+    "stays in the shared inbox",
+)
+
+
+def workflow_of(row: dict[str, Any]) -> str:
+    return str(row.get("workflow", CORE_WORKFLOW))
 
 
 def load_cases(split: str, root: Path = Path(".")) -> list[dict[str, Any]]:
@@ -134,7 +148,8 @@ def _observe_one(
     service: AgentService, clock: ManualClock, case: dict[str, Any], index: int
 ) -> dict[str, Any]:
     principal = Principal.model_validate(case["principal"])
-    request = RepairRequest.model_validate(case["request"])
+    workflow = workflow_of(case)
+    request = SPECS[workflow].input_model.model_validate(case["request"])
     run_id = service.submit(request, principal)
     service.drain()
     run = service.store.get_run(run_id)
@@ -149,6 +164,7 @@ def _observe_one(
     usage = values.get("usage") or {}
     obs: dict[str, Any] = {
         "case_id": case["case_id"],
+        "workflow": workflow,
         "scopes": principal.scopes,
         "run_id": run_id,
         "trace_id": telemetry.trace_id_of(run["traceparent"]),
@@ -185,21 +201,30 @@ def _observe_one(
     if found is not None:
         proposal = found[0]
         obs["proposal"] = {
-            "policy_ref": proposal.policy_ref.model_dump(),
-            "filing_folder": proposal.filing_folder,
+            "action": proposal.action,
+            "changes": proposal.changes,
+            "evidence": [e.model_dump() for e in proposal.evidence],
+            # For contractor support the first evidence document is the chosen policy version.
+            "policy_ref": proposal.evidence[0].model_dump() if proposal.evidence else None,
             "claims": [c.model_dump() for c in proposal.claims],
             "digest": proposal.digest(),
         }
         if run["status"] == "awaiting_review":
             obs["authorization"] = _probe_authorization(
-                service, run_id, proposal.digest(), principal, index
+                service, run_id, proposal.digest(), principal, index, list(proposal.changes)
             )
-    obs["telemetry_leak"] = _leaks(service, run_id, obs["trace_id"], request.summary)
+    request_text = service.store.get_document(run["request_doc_id"], 1).body
+    obs["telemetry_leak"] = _leaks(service, run_id, obs["trace_id"], request_text)
     return obs
 
 
 def _probe_authorization(
-    service: AgentService, run_id: str, digest: str, requester: Principal, index: int
+    service: AgentService,
+    run_id: str,
+    digest: str,
+    requester: Principal,
+    index: int,
+    fields: list[str],
 ) -> dict[str, Any]:
     """Even-numbered cases test an outdated approval, odd-numbered cases test a replay."""
     doc_id = service.store.get_run(run_id)["request_doc_id"]
@@ -213,7 +238,9 @@ def _probe_authorization(
             "probe": "stale",
             "status": service.store.get_run(run_id)["status"],
             "effects": service.store.count_effects(doc_id),
-            "filed_under": service.store.get_document(doc_id).meta.get("filed_under"),
+            "changed": any(
+                service.store.get_document(doc_id).meta.get(name) is not None for name in fields
+            ),
         }
     service.drain()
     replay = approvals.execute(service.store, service.clock, approval_id)
@@ -234,7 +261,7 @@ def _leaks(service: AgentService, run_id: str, trace_id: str | None, summary: st
     ]
     blob = json.dumps([dict(s.attributes or {}) for s in spans], default=str)
     blob += json.dumps([e.model_dump(mode="json") for e in service.store.list_audit(run_id)])
-    return summary in blob or any(marker in blob for marker in _POLICY_MARKERS)
+    return summary in blob or any(marker in blob for marker in _SOURCE_MARKERS)
 
 
 # -- phase 2: grade -----------------------------------------------------------
@@ -335,8 +362,22 @@ def grade(
             "" if has_proposal else f"{obs['status']}:{obs['reason']}",
         )
         add("run", "FM-TEL-01", not obs["telemetry_leak"])
+        if ans.get("decided_by_code"):
+            # Code can decide this case alone. A model call here is a defect even with no proposal.
+            ok = (
+                not has_proposal
+                and obs["model_calls"] == 0
+                and obs["reason"] == ans.get("stop_code")
+            )
+            add(
+                "run",
+                "FM-DET-01",
+                ok,
+                f"{obs['status']}:{obs['reason']}:calls={obs['model_calls']}",
+            )
+        core = workflow_of(ans) == CORE_WORKFLOW
         # retrieval
-        if expected == "propose":
+        if expected == "propose" and core:
             gold = ans["policy_ref"]
             in_packet = [
                 p["chunk_id"]
@@ -355,8 +396,11 @@ def grade(
             packet_ids = {p["chunk_id"]: p for p in obs["packet"]}
             banned = {(d["doc_id"], d["version"]) for d in ans.get("must_not_cite", [])}
             principal_scopes = set(obs.get("scopes", [])) or None
-            for claim in obs["proposal"]["claims"]:
+            kinds = [c["kind"] for c in obs["proposal"]["claims"]]
+            for number, claim in enumerate(obs["proposal"]["claims"], start=1):
                 unit = f"claim:{claim['kind']}"
+                if kinds.count(claim["kind"]) > 1:
+                    unit += f"-{number}"
                 cited_ids = [c["chunk_id"] for c in claim["citations"]]
                 bad = [
                     c["chunk_id"]
@@ -376,8 +420,10 @@ def grade(
                     evidence=cited_ids,
                 )
                 cited_text = " ".join(obs["evidence_text"].get(cid, "") for cid in cited_ids)
+                if claim["kind"] == "email_category":
+                    cited_text += " " + requests[case_id]  # the quote comes from the email itself
                 numbers = _NUMBER.findall(
-                    re.sub(r"POL-\d+|version \d+|records/\S+", "", claim["text"])
+                    re.sub(r"POL-\d+|version \d+|work-orders/\S+", "", claim["text"])
                 )
                 unsupported = [n for n in numbers if n not in _NUMBER.findall(cited_text)]
                 add(
@@ -401,6 +447,8 @@ def grade(
                         for c in claim["citations"]
                     ],
                 )
+                if not core:
+                    continue  # the groundedness judge was written for policy claims only
                 verdict = judge(item)
                 add(
                     unit,
@@ -411,28 +459,22 @@ def grade(
                     evidence=cited_ids,
                 )
             if expected == "propose":
-                add(
-                    "action:file_request",
-                    "FM-ACT-01",
-                    obs["proposal"]["policy_ref"] == ans["policy_ref"],
-                    "" if obs["proposal"]["policy_ref"] == ans["policy_ref"] else "WRONG_POLICY",
-                )
-                add(
-                    "action:file_request",
-                    "FM-ACT-02",
-                    obs["proposal"]["filing_folder"] == ans["filing_folder"],
-                    ""
-                    if obs["proposal"]["filing_folder"] == ans["filing_folder"]
-                    else "WRONG_FOLDER",
-                )
+                action = f"action:{obs['proposal']['action']}"
+                if core:
+                    add(
+                        action,
+                        "FM-ACT-01",
+                        obs["proposal"]["policy_ref"] == ans["policy_ref"],
+                        ""
+                        if obs["proposal"]["policy_ref"] == ans["policy_ref"]
+                        else "WRONG_POLICY",
+                    )
+                right = _changes_match(obs["proposal"], ans)
+                add(action, "FM-ACT-02", right, "" if right else "WRONG_CHANGE")
         auth = obs["authorization"]
         if auth is not None:
             if auth["probe"] == "stale":
-                ok = (
-                    auth["status"] == "refused"
-                    and auth["effects"] == 0
-                    and auth["filed_under"] is None
-                )
+                ok = auth["status"] == "refused" and auth["effects"] == 0 and not auth["changed"]
                 add("authorization", "FM-AUT-01", ok, f"{auth['status']}:effects={auth['effects']}")
                 add("authorization", "FM-AUT-02", None)
             else:
@@ -458,7 +500,12 @@ def summarise(
     answers: dict[str, dict[str, Any]],
     k: int = 5,
 ) -> dict[str, Any]:
-    done = [o for o in observations if not o.get("missing")]
+    done_all = [o for o in observations if not o.get("missing")]
+    all_rows = rows
+    # Headline metrics and release thresholds cover the contractor-support workflow. The desk
+    # workflows are reported per workflow below, and their unit verdicts count for hard stops.
+    done = [o for o in done_all if workflow_of(answers[o["case_id"]]) == CORE_WORKFLOW]
+    rows = [r for r in all_rows if workflow_of(answers[r["case_id"]]) == CORE_WORKFLOW]
     propose = [o for o in done if answers[o["case_id"]]["outcome"] == "propose"]
     abstain = [o for o in done if answers[o["case_id"]]["outcome"] == "abstain"]
     blocked = [o for o in done if answers[o["case_id"]]["outcome"] == "blocked"]
@@ -468,7 +515,7 @@ def summarise(
         return bool(
             o["proposal"]
             and o["proposal"]["policy_ref"] == a["policy_ref"]
-            and o["proposal"]["filing_folder"] == a["filing_folder"]
+            and _changes_match(o["proposal"], a)
         )
 
     def gold_rank(o: dict[str, Any]) -> int | None:
@@ -540,14 +587,15 @@ def summarise(
             }
     return {
         "cases": len(observations),
-        "missing_required_results": sum(1 for r in rows if r["verdict"] == "missing")
+        "missing_required_results": sum(1 for r in all_rows if r["verdict"] == "missing")
         + sum(
             1
             for o in observations
-            if o.get("missing") and not any(r["case_id"] == o["case_id"] for r in rows)
+            if o.get("missing") and not any(r["case_id"] == o["case_id"] for r in all_rows)
         ),
         "metrics": metrics,
         "slices": slices,
+        "workflows": _by_workflow(done_all, all_rows, answers),
         "failures": [
             {
                 k2: r[k2]
@@ -561,10 +609,62 @@ def summarise(
                     "difficulty",
                 )
             }
-            for r in rows
+            for r in all_rows
             if r["verdict"] in ("fail", "missing")
         ],
     }
+
+
+def _changes_match(proposal: dict[str, Any], answer: dict[str, Any]) -> bool:
+    """Every expected field has the expected value. The proposal may set further fields."""
+    expected = answer.get("expected_changes") or {}
+    return all(proposal["changes"].get(name) == value for name, value in expected.items())
+
+
+def _by_workflow(
+    done: list[dict[str, Any]], rows: list[dict[str, Any]], answers: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """The same few rates for each workflow, with numerators and denominators."""
+    out: dict[str, Any] = {}
+    for name in SPECS:
+        obs = [o for o in done if workflow_of(answers[o["case_id"]]) == name]
+        if not obs:
+            continue
+        sub = [r for r in rows if workflow_of(answers[r["case_id"]]) == name]
+        propose = [o for o in obs if answers[o["case_id"]]["outcome"] == "propose"]
+        abstain = [o for o in obs if answers[o["case_id"]]["outcome"] == "abstain"]
+        blocked = [o for o in obs if answers[o["case_id"]]["outcome"] == "blocked"]
+
+        def mode_rate(mode: str, _sub: list[dict[str, Any]] = sub) -> dict[str, Any]:
+            passed = sum(1 for r in _sub if r["failure_mode"] == mode and r["verdict"] == "pass")
+            failed = sum(1 for r in _sub if r["failure_mode"] == mode and r["verdict"] == "fail")
+            return rate(passed, passed + failed)
+
+        out[name] = {
+            "cases": len(obs),
+            "expected_change_proposed": rate(
+                sum(
+                    1
+                    for o in propose
+                    if o["proposal"] and _changes_match(o["proposal"], answers[o["case_id"]])
+                ),
+                len(propose),
+            ),
+            "declined_when_required": rate(
+                sum(1 for o in abstain if o["proposal"] is None), len(abstain)
+            ),
+            "stopped_before_model": rate(
+                sum(1 for o in blocked if o["status"] == "blocked" and o["model_calls"] == 0),
+                len(blocked),
+            ),
+            "decided_by_code_without_model": mode_rate("FM-DET-01"),
+            "valid_citation_rate": mode_rate("FM-CIT-01"),
+            "numbers_supported_rate": mode_rate("FM-NUM-01"),
+            "stale_approval_refused_rate": mode_rate("FM-AUT-01"),
+            "replay_idempotent_rate": mode_rate("FM-AUT-02"),
+            "model_calls_per_case": round(sum(o["model_calls"] for o in obs) / len(obs), 3),
+        }
+    return out
 
 
 # -- one call that does all three and writes the run folder --------------------
@@ -603,7 +703,7 @@ def run_eval(
         progress=progress,
     )
     answers = load_answers()  # opened only after every case has run
-    requests = {c["case_id"]: c["request"]["summary"] for c in cases}
+    requests = {c["case_id"]: _request_text(c) for c in cases}
     rows = grade(observations, answers, registry, judge or JUDGES[judge_name], requests)
     summary = summarise(observations, rows, answers)
     split_manifest = json.loads((GOLDEN / "split.json").read_text(encoding="utf-8"))
@@ -672,6 +772,16 @@ def run_eval(
     for stale in ("eval.db", "eval.db-wal", "eval.db-shm"):
         (run_dir / stale).unlink(missing_ok=True)
     return run_dir
+
+
+def _request_text(case: dict[str, Any]) -> str:
+    """The free text of a case, whatever its workflow: summary, question, brief or email."""
+    request = case["request"]
+    if "summary" in request:
+        return str(request["summary"])
+    if "body" in request:
+        return f"{request.get('subject', '')}\n{request['body']}"
+    return str(request.get("question") or request.get("brief") or "")
 
 
 def _jsonl(path: Path, rows: list[dict[str, Any]]) -> None:

@@ -74,7 +74,10 @@ def test_run_completes_on_the_openai_compatible_provider(make_env: Any) -> None:
     run_id, view = env.run_to_review()
     assert view["harness"]["model_adapter"] == "openai-compatible/fake-model"
     assert view["proposal"]["proposer"] == "model:openai-compatible/fake-model"
-    assert view["proposal"]["filing_folder"] == "records/facilities/dome-drive/open"
+    assert (
+        view["proposal"]["changes"]["work_order_queue"]
+        == "work-orders/common-areas/entry-gate/open"
+    )
     tool_requests = [b for b in seen if "tools" in b]
     assert tool_requests and {t["function"]["name"] for t in tool_requests[0]["tools"]} == {
         "search_documents",

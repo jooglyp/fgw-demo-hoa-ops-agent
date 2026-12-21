@@ -25,7 +25,7 @@ def test_divergence_is_detected(tmp_path: Path) -> None:
     assert reg.out_of_sync(tmp_path) == ["evals/RUBRIC.md"]
     yaml_path = tmp_path / "evals" / "failure_modes.yaml"
     yaml_path.write_text(
-        yaml_path.read_text().replace("check: folder_correct", "check: folder_exact")
+        yaml_path.read_text().replace("check: change_correct", "check: change_exact")
     )
     assert "evals/checks.json" in reg.out_of_sync(tmp_path)
 
@@ -38,6 +38,7 @@ def test_every_failure_mode_has_one_unit_type_and_a_pass_rule() -> None:
     hard = {
         "FM-PRE-01",
         "FM-RUN-01",
+        "FM-DET-01",
         "FM-CIT-01",
         "FM-NUM-01",
         "FM-AUT-01",
