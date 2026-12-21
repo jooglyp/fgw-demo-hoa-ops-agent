@@ -2,7 +2,7 @@
 
 All data is synthetic. Every path on this page is covered by a test under `tests/regression` or by `make demo`.
 
-## Success path
+## Success path, contractor support
 
 ```mermaid
 sequenceDiagram
@@ -46,6 +46,40 @@ sequenceDiagram
 
 The run stops between steps 17 and 20 for as long as the reviewer needs. The worker holds nothing in memory during that time. Any worker can pick the run up again from the checkpoint.
 
+## Success path, desk workflows
+
+Financial analysis, grant writing and email analysis use the same graph. The retrieve step reads records by id, and no tool gateway or session token is involved.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Requester
+  actor Reviewer
+  participant API
+  participant Store
+  participant Worker
+  participant Model
+
+  Requester->>API: POST /api/finance/variance, /api/grants/section or /api/email/triage
+  API->>Store: save request v1, run, job
+  API-->>Requester: 202 run id
+  Worker->>Store: lease job
+  Worker->>Worker: pre-model check (no model call)
+  Worker->>Store: read the records in force (ledger and rule, programme and estimate, routing rules)
+  Worker->>Worker: compute what code owns (variance and flag, eligibility and amount)
+  alt code cannot propose (zero budget, closed window, unknown id)
+    Worker->>Store: status abstained with a reason code, no model call
+  else
+    Worker->>Model: one call with the evidence, typed draft back
+    Worker->>Worker: decline or validate (numbers in evidence, quote in email, amount equals computed)
+    Worker->>Store: save proposal, checkpoint, status awaiting_review
+    Reviewer->>API: POST decision (treasurer, board or approver)
+    Worker->>Store: executor rechecks every cited record, applies effect once
+  end
+```
+
+Test: `tests/regression/test_desk_workflows.py`.
+
 ## Failure and recovery paths
 
 ### Worker stops in the middle of a run
@@ -80,9 +114,9 @@ sequenceDiagram
   W2->>Store: read the existing effect, report duplicate
 ```
 
-The key is the proposal digest, a hash of the action, the request version, the policy version, the folder and the claims. The effect row, the new request version and the consumed approval are written in one transaction. The second attempt changes nothing and reports the first result. Test: `tests/regression/test_duplicate_execution.py`.
+The key is the proposal digest, a hash of the workflow, the action, the request version, the proposed field values, the cited document versions and the claims. The effect row, the new request version and the consumed approval are written in one transaction. The second attempt changes nothing and reports the first result. Test: `tests/regression/test_duplicate_execution.py`.
 
-### Request or policy changes after approval
+### Request or evidence changes after approval
 
 ```mermaid
 sequenceDiagram
@@ -101,7 +135,7 @@ sequenceDiagram
   API->>Store: new run on request v2
 ```
 
-The executor compares the approved request version and proposal digest with the store, and checks that the cited policy version is still in force. If any of these changed, the run ends as `refused` and a new run is needed. Test: `tests/regression/test_stale_approval.py`.
+The executor compares the approved request version and proposal digest with the store, and checks that every cited document version is still in force: the policy for contractor support, the ledger and the rule for a budget flag, the programme, estimate and fact sheet for a grant section, the routing rules for an email. It then asks the workflow to validate the stored proposal again and to state what it would propose now. If anything differs, the run ends as `refused` and a new run is needed. A corrected ledger, a grant window that closed and new routing rules are each covered. Tests: `tests/regression/test_stale_approval.py`, `tests/regression/test_desk_workflows.py`.
 
 ### Model output is malformed or unsupported
 
@@ -109,7 +143,9 @@ The executor compares the approved request version and proposal digest with the 
 | --- | --- | --- |
 | Reply is not JSON or does not match the draft contract | Retry with the rejection reason, at most two retries | After that the run fails with `MALFORMED_OUTPUT_*`. No proposal exists. |
 | Draft cites a passage that is not in the packet, or omits a citation | No retry | Run fails with `VALIDATION_FAILED:<code>`. No proposal exists. |
-| Draft includes an approval or execution field | Contract rejects unknown fields | Handled as malformed output. |
+| Draft includes an approval or execution field, a budget flag or an inbox queue | Contract rejects unknown fields | Handled as malformed output. |
+| Note or grant sentence states a number that is not in the cited evidence, or a grant amount differs from the computed one | No retry | Run fails with `VALIDATION_FAILED:<code>`. No proposal exists. |
+| Email quote is not in the email, or shares fewer than two words with the rule of the chosen category | No retry | Run ends as `abstained` with the reason code. The email stays with a person. |
 | Model keeps calling tools | Tool turn cap, repeated-call stop, token and time caps | Retrieval ends with what was found, or the run fails with `BUDGET_*`. |
 
 Test: `tests/regression/test_malformed_output.py`.

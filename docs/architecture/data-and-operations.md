@@ -6,8 +6,9 @@ All data is synthetic. This page states what is stored, who owns it, how long it
 
 | Data | Table | Written by | Owner in a real deployment | Contains free text |
 | --- | --- | --- | --- | --- |
-| Policy documents, versioned | `documents` | Corpus loader, policy editor | The team that issues policies | Yes |
-| Repair requests, versioned | `documents` | API | The requester's team | Yes |
+| Policy documents, versioned | `documents` | Corpus loader, policy editor | The board committee that issues policies | Yes |
+| Records, versioned: ledgers, flag rule, grant programmes, project estimates, fact sheet, routing rules | `documents` | Corpus loader | Treasurer, grants volunteer, office | Yes |
+| Requests, versioned: repair requests, budget questions, grant section requests, inbound emails | `documents` | API | The requester, or the office for emails | Yes. Emails can name people |
 | Runs and their state | `runs`, graph checkpoints | Worker | Operations | Request reference only; checkpoints hold retrieved passages |
 | Jobs | `jobs` | API, worker | Operations | No |
 | Session tokens (hashed) | `sessions` | Worker | Operations | No |
@@ -32,7 +33,7 @@ These are proposed values for a real deployment. The demo keeps everything until
 | Traces and logs | 30 days | Operational use only; the Terraform example sets this on the log groups |
 | Evaluation run folders | Until the next accepted baseline | Baseline summaries without outputs are committed |
 
-Deleting a request on demand is not implemented. It would need a delete path that covers documents, proposals, packets and checkpoints.
+Deleting a request on demand is not implemented. It would need a delete path that covers documents, proposals, packets and checkpoints. Inbound email is the request type most likely to need it.
 
 ## Scaling
 
@@ -58,8 +59,9 @@ Measured on one laptop (AMD Ryzen 7 8845HS, 12 logical processors available to W
 | --- | --- | --- |
 | Harness time per run without a language model | See `docs/load-test.md` | `make load-test`, scripted stand-in |
 | Run time with the local 1.5B model on CPU | See `evals/reports/dev-local-model.md` | `make eval-model` |
-| Model calls per run | 2 to 3 in the offline profile (one or two retrieval turns, one write). Up to 4 in the local-model profile, which adds the coverage step | Run usage counters |
-| Tokens per run | About 2,000 in the offline profile, about 3,700 in the local-model profile | Run usage counters |
+| Model calls per contractor-support run | 2 to 3 in the offline profile (one or two retrieval turns, one write). Up to 4 in the local-model profile, which adds the coverage step | Run usage counters |
+| Model calls per desk run | 1, or 0 when code declines | Run usage counters |
+| Tokens per run | See the usage table in each evaluation report | Run usage counters |
 
 Spend limits use illustrative prices set in `harness.py`. They are there to exercise the budget code and do not reflect any provider's price list. For a hosted model the per-run cost is roughly `(input tokens x input price) + (output tokens x output price)`; with the token counts above the input side dominates, so the evidence budget is the main cost control.
 
@@ -78,5 +80,5 @@ Target deployment sizing in `infra/aws/variables.tf` (0.5 vCPU and 1 GiB per tas
 2. **Database ownership.** The Terraform example expects an existing Postgres instance and a secret with its URL. Whether the application gets its own instance is a cost and isolation decision.
 3. **Model hosting.** The local model is small and often wrong on hard cases (see the evaluation report). Which hosted or self-hosted model to use, and what data may be sent to it, is undecided. The adapter interface is the place it would plug in.
 4. **Reviewer workload.** There is no assignment, queueing or escalation for reviews. Expiry is fixed at 15 minutes for the demo.
-5. **Policy authoring.** Policies arrive from a generator. A real system needs an editing and publishing flow with its own review.
+5. **Policy and record authoring.** Policies, ledgers and rules arrive from a generator. A real system needs an editing and publishing flow with its own review, and a feed from the accounting system for ledgers.
 6. **Trace export.** Spans go to local files. Export to a collector is described in [observability](../observability.md) and not wired.

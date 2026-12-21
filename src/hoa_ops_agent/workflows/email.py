@@ -1,13 +1,15 @@
 """Email analysis: sort one inbound email into a category from the routing rules.
 
-The model picks a category and copies a short quote from the email that shows
-why. Code checks that the category exists in the rules and that the quote is
-in the email word for word, then looks up the inbox queue itself. The model
-never names a queue. An email that fits no category stays with a person.
+The model picks a category or declines. That is all it does. Code checks that
+the category exists in the rules and looks for the sentence of the email that
+shares the most words with the rule of that category. If no sentence shares
+enough, the email stays with a person. Code also looks up the inbox queue. The
+model never names a queue and never copies text.
 """
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from .. import rules
@@ -39,7 +41,7 @@ from .base import (
 
 SCOPE = "office"
 RULES_DOC_ID = "ROUTING-RULES"
-MIN_QUOTE_CHARS = 12
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
 def make_request(request: InboundEmail, _principal: Principal) -> RequestParts:
@@ -60,8 +62,31 @@ def email_text(doc: Document) -> str:
     return f"{doc.meta.get('subject', '')}\n{doc.body}"
 
 
-def _squash(text: str) -> str:
-    return " ".join(text.split())
+def supporting_sentence(rule: str, doc: Document) -> str | None:
+    """The sentence of the email that shares the most words with a category rule.
+
+    The subject line counts as a sentence. Returns None when no sentence shares
+    at least ``rules.MIN_SHARED_WORDS`` word stems with the rule: code then has
+    nothing to show a reviewer, and the email stays with a person.
+    """
+    subject = str(doc.meta.get("subject", "")).strip()
+    sentences = [subject, *(" ".join(t.split()) for t in _SENTENCE.split(doc.body))]
+    best = max(sentences, key=lambda t: len(rules.shared_rule_words(t, rule)), default="")
+    return best if len(rules.shared_rule_words(best, rule)) >= rules.MIN_SHARED_WORDS else None
+
+
+def routing_problem(draft: EmailTriageDraft, packet: EvidencePacket, doc: Document) -> str | None:
+    """The reason code cannot confirm the proposed route, or None when it can."""
+    if draft.outcome != "propose":
+        return None
+    if not draft.category:
+        return "MISSING_ACTION_FIELDS"
+    rule = next((i.text for i in packet.items if i.chunk_id.endswith(f"#{draft.category}")), None)
+    if rule is None:
+        return "CATEGORY_NOT_IN_RULES"
+    if supporting_sentence(rule, doc) is None:
+        return "NO_SENTENCE_SUPPORTS_CATEGORY"
+    return None
 
 
 def _rules(store: Store, scopes: list[str], now: datetime) -> Document | None:
@@ -120,7 +145,7 @@ def write(
 
 def validate(
     draft: EmailTriageDraft,
-    _packet: EvidencePacket,
+    packet: EvidencePacket,
     doc: Document,
     scopes: list[str],
     now: datetime,
@@ -128,45 +153,43 @@ def validate(
 ) -> ValidationResult:
     issues = Issues()
     if draft.outcome == "abstain":
-        if draft.category or draft.quote:
+        if draft.category:
             issues.add("ABSTAIN_WITH_ACTION")
-        return issues.result()
-    if not draft.category or not draft.quote:
-        issues.add("MISSING_ACTION_FIELDS")
         return issues.result()
     rule_doc = _rules(store, scopes, now)
     if rule_doc is None:
         issues.add("RULES_NOT_FOUND")
         return issues.result()
-    if draft.category not in rules.routes(rule_doc):
-        issues.add("CATEGORY_NOT_IN_RULES", draft.category)
-    quote = _squash(draft.quote)
-    if len(quote) < MIN_QUOTE_CHARS:
-        issues.add("QUOTE_TOO_SHORT")
-    elif quote not in _squash(email_text(doc)):
-        issues.add("QUOTE_NOT_IN_EMAIL")
+    problem = routing_problem(draft, packet, doc)
+    if problem:
+        issues.add(problem)
+    elif draft.category not in rules.routes(rule_doc):
+        issues.add("CATEGORY_NOT_IN_RULES", draft.category or "")
     return issues.result()
 
 
 def parts(
     draft: EmailTriageDraft,
-    _packet: EvidencePacket,
-    _doc: Document,
+    packet: EvidencePacket,
+    doc: Document,
     scopes: list[str],
     now: datetime,
     store: Store,
 ) -> Parts:
     rule_doc = _rules(store, scopes, now)
-    assert rule_doc is not None and draft.category is not None and draft.quote is not None
+    assert rule_doc is not None and draft.category is not None
     queue = rules.routes(rule_doc)[draft.category]
+    chunk_id = rule_chunk(rule_doc, draft.category)
+    passage = supporting_sentence(next(i.text for i in packet.items if i.chunk_id == chunk_id), doc)
+    assert passage is not None
     claim = Claim(
         kind="email_category",
-        text=f'The email fits the category {draft.category}. It says: "{_squash(draft.quote)}"',
+        text=f'The email fits the category {draft.category}. It says: "{passage}"',
         citations=[
             Citation(
                 doc_id=rule_doc.doc_id,
                 version=rule_doc.version,
-                chunk_id=rule_chunk(rule_doc, draft.category),
+                chunk_id=chunk_id,
             )
         ],
     )
@@ -174,13 +197,7 @@ def parts(
 
 
 def redraft(proposal: Proposal) -> EmailTriageDraft:
-    text = proposal.claims[0].text
-    start, end = text.find('"'), text.rfind('"')
-    return EmailTriageDraft(
-        outcome="propose",
-        category=proposal.changes.get("category"),
-        quote=text[start + 1 : end] if 0 <= start < end else None,
-    )
+    return EmailTriageDraft(outcome="propose", category=proposal.changes.get("category"))
 
 
 SPEC = WorkflowSpec(
@@ -198,4 +215,5 @@ SPEC = WorkflowSpec(
     validate=validate,
     parts=parts,
     redraft=redraft,
+    decline=routing_problem,
 )

@@ -49,6 +49,14 @@ def tokenize(text: str) -> list[str]:
     return [t for t in _WORD.findall(text.lower()) if t not in STOPWORDS]
 
 
+def stem(word: str) -> str:
+    """Strip a common English ending. Crude on purpose: it only has to match word forms."""
+    for suffix in ("ing", "ed", "es", "s"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 4:
+            return word[: -len(suffix)]
+    return word
+
+
 def estimate_tokens(text: str) -> int:
     """Rough token count (characters / 4). Used for budgets, not for billing."""
     return math.ceil(len(text) / 4)

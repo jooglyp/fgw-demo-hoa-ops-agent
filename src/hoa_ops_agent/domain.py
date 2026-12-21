@@ -195,13 +195,14 @@ class ProposalDraft(Strict):
 
 
 class VarianceNoteDraft(Strict):
-    """Financial analysis draft. Code computes the figures and the flag; the model words the note."""
+    """Financial analysis draft: the note and nothing else.
 
-    outcome: Literal["propose", "abstain"]
-    abstain_reason: str | None = Field(default=None, max_length=300)
-    flag: str | None = Field(default=None, max_length=40)
-    note: str | None = Field(default=None, max_length=600)
-    citations: list[Citation] = Field(default_factory=list, max_length=4)
+    Code has already computed the figures and the flag and decided that a
+    proposal is possible. The model has no field for the flag, the outcome or
+    the citation, so it cannot get them wrong.
+    """
+
+    note: str = Field(min_length=1, max_length=600)
 
 
 class CitedSentence(Strict):
@@ -219,12 +220,15 @@ class GrantSectionDraft(Strict):
 
 
 class EmailTriageDraft(Strict):
-    """Email analysis draft: a category from the routing rules and a quote that supports it."""
+    """Email analysis draft: a category from the routing rules, or a decline.
+
+    The model names no queue and copies no text. Code looks up the queue and
+    finds the sentence of the email that supports the category.
+    """
 
     outcome: Literal["propose", "abstain"]
     abstain_reason: str | None = Field(default=None, max_length=300)
     category: str | None = Field(default=None, max_length=40)
-    quote: str | None = Field(default=None, max_length=300)
 
 
 class Proposal(Strict):

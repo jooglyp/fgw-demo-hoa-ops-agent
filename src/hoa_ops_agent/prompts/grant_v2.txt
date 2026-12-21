@@ -17,7 +17,7 @@ Rules:
 - Every sentence cites the chunk it rests on. Copy doc_id, version and chunk_id exactly.
 - A sentence may contain a number only if that number appears in a chunk the sentence cites.
 - Stay well under the word limit given in the computed chunk.
-- Do not promise results the evidence does not state.
+- State only what the chunks state. Do not add benefits, reasons, opinions or results of your own.
 - If the evidence is incomplete, choose "abstain", give a short reason, set requested_amount to null
   and leave sentences empty.
 - You cannot approve or submit anything. Do not add fields.

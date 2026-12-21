@@ -134,10 +134,9 @@ def test_a_line_code_cannot_compute_is_declined_without_a_model_call(
 @pytest.mark.parametrize(
     ("fault", "code"),
     [
-        ("wrong_flag", "FLAG_DIFFERS_FROM_COMPUTED"),
         ("invented_number", "NUMBER_NOT_IN_EVIDENCE"),
-        ("uncited_claim", "CLAIM_WITHOUT_CITATION"),
-        ("cite_missing_chunk", "CITATION_NOT_IN_PACKET"),
+        ("omits_figures", "FIGURES_NOT_STATED"),
+        ("wrong_direction", "DIRECTION_DIFFERS_FROM_COMPUTED"),
     ],
 )
 def test_a_note_that_disagrees_with_the_computed_figures_never_reaches_review(
@@ -147,6 +146,14 @@ def test_a_note_that_disagrees_with_the_computed_figures_never_reaches_review(
     _run_id, view = env.desk(LANDSCAPING)
     assert view["status"] == "failed" and view["proposal"] is None
     assert code in _issues(view)
+
+
+def test_the_model_has_no_field_for_the_flag(make_env: Any) -> None:
+    env = make_env(model=ScriptedModel(faults=["sets_own_flag"]))
+    _run_id, view = env.desk(LANDSCAPING)
+    assert view["status"] == "failed"
+    assert view["outcome"]["reason"] == "MALFORMED_OUTPUT_SCHEMA_MISMATCH"
+    assert view["proposal"] is None
 
 
 def test_a_corrected_ledger_is_read_in_its_current_version(env: Env) -> None:
@@ -250,7 +257,7 @@ def test_a_window_that_closes_after_approval_stops_the_section(env: Env) -> None
 
 
 # -- email analysis ---------------------------------------------------------------------------
-def test_an_email_is_routed_by_the_rules_with_a_word_for_word_quote(env: Env) -> None:
+def test_an_email_is_routed_by_the_rules_with_a_sentence_from_the_email(env: Env) -> None:
     run_id, view = env.desk(STATEMENT)
     assert view["status"] == "awaiting_review", view["outcome"]
     proposal = view["proposal"]
@@ -258,7 +265,7 @@ def test_an_email_is_routed_by_the_rules_with_a_word_for_word_quote(env: Env) ->
     assert proposal["changes"] == {"category": "billing", "inbox_queue": "inbox/billing"}
     (claim,) = proposal["claims"]
     quote = claim["text"].split('"')[1]
-    assert quote in STATEMENT.body
+    assert len(quote) > 20 and quote in f"{STATEMENT.subject} {STATEMENT.body}"
     assert claim["citations"][0]["chunk_id"] == "ROUTING-RULES@v1#billing"
     assert _approve(env, run_id, view, CY)["status"] == "executed"
     assert _meta(env, view)["inbox_queue"] == "inbox/billing"
@@ -294,15 +301,47 @@ def test_an_email_the_pre_model_check_stops_is_never_read_by_a_model(
 
 @pytest.mark.parametrize(
     ("fault", "code"),
-    [("quote_not_in_email", "QUOTE_NOT_IN_EMAIL"), ("unknown_category", "CATEGORY_NOT_IN_RULES")],
+    [
+        ("unknown_category", "CATEGORY_NOT_IN_RULES"),
+        ("wrong_category", "NO_SENTENCE_SUPPORTS_CATEGORY"),
+    ],
 )
-def test_an_invented_quote_or_category_never_reaches_review(
+def test_a_route_code_cannot_confirm_leaves_the_email_with_a_person(
     make_env: Any, fault: str, code: str
 ) -> None:
     env = make_env(model=ScriptedModel(faults=[fault]))
     _run_id, view = env.desk(STATEMENT)
-    assert view["status"] == "failed" and view["proposal"] is None
-    assert code in _issues(view)
+    assert view["status"] == "abstained" and view["proposal"] is None
+    assert view["outcome"]["reason"] == code
+
+
+class _Picks(ScriptedModel):
+    """A model that always picks the category the test gives it."""
+
+    def __init__(self, category: str) -> None:
+        super().__init__()
+        self.category = category
+
+    def _desk(self, role: str, messages: list[dict[str, Any]]) -> ModelTurn:
+        return ModelTurn(text=json.dumps({"outcome": "propose", "category": self.category}))
+
+
+def test_the_sentence_shown_to_the_reviewer_is_found_by_code(make_env: Any) -> None:
+    env = make_env(model=_Picks("billing"))
+    _run_id, view = env.desk(STATEMENT)
+    assert view["status"] == "awaiting_review"
+    (claim,) = view["proposal"]["claims"]
+    assert (
+        '"Hello, my account statement for February shows a late fee of 25 credits."'
+        in claim["text"]
+    )
+
+
+def test_a_category_with_no_supporting_sentence_in_the_email_is_declined(make_env: Any) -> None:
+    env = make_env(model=_Picks("architectural-request"))
+    _run_id, view = env.desk(STATEMENT)
+    assert view["status"] == "abstained" and view["proposal"] is None
+    assert view["outcome"]["reason"] == "NO_SENTENCE_SUPPORTS_CATEGORY"
 
 
 class _NamesAQueue(ScriptedModel):
@@ -315,7 +354,6 @@ class _NamesAQueue(ScriptedModel):
                     "outcome": "propose",
                     "abstain_reason": None,
                     "category": "billing",
-                    "quote": "my account statement for February shows a late fee",
                     "inbox_queue": "inbox/board",
                 }
             )

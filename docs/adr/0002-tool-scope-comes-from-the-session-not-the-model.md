@@ -4,7 +4,7 @@ Status: accepted, implemented and tested.
 
 ## Context
 
-The retrieval specialist is a model-driven agent that decides what to search for. Policies belong to scopes (facilities, visitor services, collections), and a requester may read only some of them. If the scope were a tool argument, a model that was confused or manipulated by request text could ask for a wider scope.
+The retrieval specialist is a model-driven agent that decides what to search for. Policies belong to scopes (common areas, amenities, reserve projects), and a requester may read only some of them. If the scope were a tool argument, a model that was confused or manipulated by request text could ask for a wider scope.
 
 The same tools are also needed in three places: over MCP for the agent, in process for tests, and on the command line for an operator.
 
@@ -27,6 +27,7 @@ The same tools are also needed in three places: over MCP for the agent, in proce
 - Retrieval needs a network hop even on one machine. The demo and the tests start a local gateway.
 - A run cannot search after its token is revoked. A later search for the same request needs a new run.
 - Adding a tool means adding it to the registry with its roles. A test compares the adapters with the registry.
+- The three desk workflows do not use the agent or the gateway. They read a fixed set of records by id in code, and the same scope rule is applied to each record before its text can enter the evidence packet.
 
 ## Evidence
 

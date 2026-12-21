@@ -1,11 +1,11 @@
 {
   "accepted_by": "build-session",
   "accepted_on": "2026-12-21",
-  "note": "Offline baseline for the HOA operations corpus (generator synth/2, four workflows). Stand-in model; hard stops pass. Accepted by the build session, not yet by the owner.",
+  "note": "Accepted during the build after the finance draft became a note only and the email draft a category only. The repository owner has not accepted this baseline.",
   "manifest": {
-    "eval_run_id": "20261221T005532Z-dev-offline",
+    "eval_run_id": "20261221T012556Z-dev-offline",
     "label": "dev-offline",
-    "created_at": "2026-12-21T00:56:09+00:00",
+    "created_at": "2026-12-21T01:26:34+00:00",
     "split": "dev",
     "case_ids_sha256": "5be2b175c62b1a3202fa45576f9289ce22aecaeab1c981bbba58005c9baadedc",
     "generator_version": "synth/2",
@@ -38,9 +38,9 @@
       "prompts": {
         "retrieval": "retrieval_v1:86ff88cc2dc3",
         "proposal": "proposal_v1:2e93251c3866",
-        "finance": "finance_v1:a357236507e7",
-        "grant": "grant_v1:bac4a1898777",
-        "email": "email_v1:695470833e63"
+        "finance": "finance_v2:71388b0cc442",
+        "grant": "grant_v2:ddcfa222b143",
+        "email": "email_v3:7aa9ae8f0fd9"
       },
       "model_adapter": "scripted-double/1",
       "output_contract": "proposal-draft/2",
@@ -54,10 +54,10 @@
         "max_spend": 0.05
       }
     },
-    "code_version": "2ef64a812ec23a0fa724ae11d4120a43d3b83923+uncommitted",
+    "code_version": "00f867e99462b9d4a73a87bd48c678449ac5484f+uncommitted",
     "python": "3.12.3",
     "machine": "x86_64",
-    "wall_seconds": 36.8,
+    "wall_seconds": 37.18,
     "result_kind": "contract test with a scripted stand-in model",
     "synthetic_data": true
   },
@@ -175,8 +175,8 @@
         1.0
       ]
     },
-    "p50_run_seconds": 0.2776,
-    "p95_run_seconds": 0.4916,
+    "p50_run_seconds": 0.2888,
+    "p95_run_seconds": 0.5694,
     "model_calls_per_case": 2.761,
     "tokens_per_case": 2119.0,
     "assumed_spend_per_case": 0.001155,
@@ -6740,7 +6740,7 @@
       "failure_mode": "FM-PRE-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "",
+      "reason": "NO_SENTENCE_SUPPORTS_CATEGORY",
       "case_severity": "major"
     },
     {
@@ -6748,15 +6748,15 @@
       "failure_mode": "FM-RUN-01",
       "grader": "code",
       "verdict": "not_applicable",
-      "reason": "PROPOSAL_WHERE_NONE_ALLOWED",
+      "reason": "",
       "case_severity": "major"
     },
     {
       "unit_key": "case-160::run",
       "failure_mode": "FM-RUN-02",
       "grader": "code",
-      "verdict": "pass",
-      "reason": "",
+      "verdict": "fail",
+      "reason": "abstained:NO_SENTENCE_SUPPORTS_CATEGORY",
       "case_severity": "major"
     },
     {
@@ -6764,46 +6764,6 @@
       "failure_mode": "FM-TEL-01",
       "grader": "code",
       "verdict": "pass",
-      "reason": "",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-160::claim:email_category",
-      "failure_mode": "FM-CIT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-160::claim:email_category",
-      "failure_mode": "FM-NUM-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-160::action:route_email",
-      "failure_mode": "FM-ACT-02",
-      "grader": "code",
-      "verdict": "fail",
-      "reason": "WRONG_CHANGE",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-160::authorization",
-      "failure_mode": "FM-AUT-01",
-      "grader": "code",
-      "verdict": "pass",
-      "reason": "refused:effects=0",
-      "case_severity": "major"
-    },
-    {
-      "unit_key": "case-160::authorization",
-      "failure_mode": "FM-AUT-02",
-      "grader": "code",
-      "verdict": "not_applicable",
       "reason": "",
       "case_severity": "major"
     },

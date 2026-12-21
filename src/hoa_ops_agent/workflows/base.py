@@ -86,6 +86,8 @@ class WorkflowSpec:
     ]
     parts: Callable[[Any, EvidencePacket, Document, list[str], datetime, Store], Parts]
     redraft: Callable[[Proposal], Strict]  # rebuild the draft from a stored proposal
+    # Code's own reason to leave the request with a person after reading the draft, or None.
+    decline: Callable[[Any, EvidencePacket, Document], str | None] | None = None
 
 
 class Issues:

@@ -13,6 +13,7 @@ from datetime import datetime
 
 from .domain import Document
 from .retrieval.packet import in_force
+from .retrieval.text import stem, tokenize
 
 # -- financial analysis -------------------------------------------------------------------
 FINANCE_RULES_VERSION = "finance/1"
@@ -133,6 +134,20 @@ def grant_sentence(program: Document, estimate: Document, check: GrantCheck) -> 
 
 # -- email analysis -----------------------------------------------------------------------
 ROUTING_RULES_VERSION = "routing/1"
+
+
+# Words every routing rule contains. They say nothing about which rule fits.
+RULE_FILLER = frozenset({"category", "emails", "queue", "inbox", "such", "about"})
+MIN_SHARED_WORDS = 2
+
+
+def shared_rule_words(text: str, rule: str) -> set[str]:
+    """Word stems that ``text`` shares with a category rule, with filler words left out."""
+
+    def stems(value: str) -> set[str]:
+        return {stem(word) for word in tokenize(value) if word not in RULE_FILLER}
+
+    return stems(text) & stems(rule)
 
 
 def routes(rules: Document) -> dict[str, str]:

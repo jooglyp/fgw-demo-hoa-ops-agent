@@ -184,6 +184,8 @@ def _observe_one(
         "packet": [],
         "proposal": None,
         "evidence_text": {},
+        # Model-written text. Kept out of observations.jsonl and summary.json, like evidence text.
+        "abstain_reason": run["outcome"].get("abstain_reason"),
         "authorization": None,
     }
     found = service.store.proposal_for_run(run_id)
@@ -734,7 +736,10 @@ def run_eval(
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     _jsonl(
         run_dir / "observations.jsonl",
-        [{k: v for k, v in o.items() if k != "evidence_text"} for o in observations],
+        [
+            {k: v for k, v in o.items() if k not in ("evidence_text", "abstain_reason")}
+            for o in observations
+        ],
     )
     _jsonl(
         run_dir / "evidence.jsonl",
@@ -744,6 +749,7 @@ def run_eval(
                 "request": requests[o["case_id"]],
                 "evidence_text": o.get("evidence_text", {}),
                 "proposal": o.get("proposal"),
+                "abstain_reason": o.get("abstain_reason"),
             }
             for o in observations
         ],

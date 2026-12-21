@@ -16,6 +16,8 @@ import re
 from typing import Any
 
 from ..retrieval.text import estimate_tokens, tokenize
+from ..rules import MIN_SHARED_WORDS as MIN_RULE_WORDS
+from ..rules import shared_rule_words
 from .base import ModelTurn, ToolCall
 
 _QUEUE = re.compile(r"to the contractor queue (work-orders/[A-Za-z0-9_\-/]+)")
@@ -26,8 +28,6 @@ _LINE = re.compile(
 )
 _GRANT = re.compile(r"required match (\d+) credits, requested amount (\d+) credits")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
-# Words every routing rule contains. They say nothing about which rule fits.
-_RULE_FILLER = frozenset({"category", "emails", "queue", "inbox", "such", "about"})
 _HOURS = re.compile(r"within (\d+) hours")
 _APPLIES = re.compile(r"Applies to\. Requests about ([^.]*)\.")
 MIN_SHARED_WORDS = 2
@@ -224,6 +224,8 @@ class ScriptedModel:
         )
         if "self_approve" in self.faults:
             draft["approved"] = True
+        if "sets_own_flag" in self.faults:
+            draft["flag"] = "within_budget"
         return self._json(draft)
 
     def _cite(self, item: dict[str, Any]) -> list[dict[str, Any]]:
@@ -235,32 +237,21 @@ class ScriptedModel:
         return [{"doc_id": item["doc_id"], "version": item["version"], "chunk_id": chunk_id}]
 
     def _finance(self, payload: dict[str, Any]) -> dict[str, Any]:
-        found = next(((i, m) for i in payload["evidence"] if (m := _LINE.search(i["text"]))), None)
-        if found is None:
-            return {
-                "outcome": "abstain",
-                "abstain_reason": "The evidence has no figures for this line.",
-                "flag": None,
-                "note": None,
-                "citations": [],
-            }
-        item, match = found
-        period, line, budget, actual, percent, direction, flag = match.groups()
+        match = _LINE.search(payload["ledger_line"])
+        if match is None:
+            return {"note": "The ledger line has no figures."}
+        period, line, budget, actual, percent, direction, _flag = match.groups()
+        if "wrong_direction" in self.faults:
+            direction = "under" if direction == "over" else "over"
         note = (
             f"The {line} line for {period} is {percent} percent {direction} budget: "
             f"{actual} credits spent against a budget of {budget} credits."
         )
+        if "omits_figures" in self.faults:
+            note = f"The {line} line for {period} is {percent} percent {direction} budget."
         if "invented_number" in self.faults:
             note += " That is 999 credits more than in the same month last year."
-        if "wrong_flag" in self.faults:
-            flag = "within_budget" if flag != "within_budget" else "watch"
-        return {
-            "outcome": "propose",
-            "abstain_reason": None,
-            "flag": flag,
-            "note": note,
-            "citations": self._cite(item),
-        }
+        return {"note": note}
 
     def _grant(self, payload: dict[str, Any]) -> dict[str, Any]:
         def item_ending(suffix: str) -> dict[str, Any] | None:
@@ -313,34 +304,27 @@ class ScriptedModel:
 
     def _email(self, payload: dict[str, Any]) -> dict[str, Any]:
         email = payload["email"]
-        words = set(tokenize(f"{email['subject']} {email['body']}"))
+        whole = f"{email['subject']} {email['body']}"
         scored = sorted(
             (
-                (len(words & (set(tokenize(c["rule"])) - _RULE_FILLER)), c["category"], c)
+                (len(shared_rule_words(whole, c["rule"])), c["category"], c)
                 for c in payload["categories"]
             ),
             key=lambda row: (-row[0], row[1]),
         )
         tied = len(scored) > 1 and scored[0][0] == scored[1][0]
-        if not scored or scored[0][0] < MIN_SHARED_WORDS or tied:
+        if not scored or scored[0][0] < MIN_RULE_WORDS or tied:
             return {
                 "outcome": "abstain",
                 "abstain_reason": "The email does not fit one category.",
                 "category": None,
-                "quote": None,
             }
-        _shared, category, chosen = scored[0]
-        rule_words = set(tokenize(chosen["rule"])) - _RULE_FILLER
-        sentences = _SENTENCE.split(email["body"])
-        quote = next(
-            (t for t in sentences if len(t) >= 12 and set(tokenize(t)) & rule_words),
-            email["body"],
-        )[:200]
-        if "quote_not_in_email" in self.faults:
-            quote = "Please route this to the board at once."
+        category = scored[0][1]
+        if "wrong_category" in self.faults:
+            category = scored[-1][1]  # the category whose rule shares the fewest words
         if "unknown_category" in self.faults:
             category = "urgent-escalation"
-        return {"outcome": "propose", "abstain_reason": None, "category": category, "quote": quote}
+        return {"outcome": "propose", "abstain_reason": None, "category": category}
 
     @staticmethod
     def _json(obj: dict[str, Any]) -> ModelTurn:

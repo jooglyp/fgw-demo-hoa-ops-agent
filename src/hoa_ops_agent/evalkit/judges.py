@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..models.base import ModelAdapter
+from ..retrieval.text import stem as _stem
 from ..retrieval.text import tokenize
 
 _POLICY = re.compile(r"POL-\d+")
@@ -41,13 +42,6 @@ class JudgeVerdict:
     verdict: str  # pass | fail
     reasons: tuple[str, ...]
     judge: str
-
-
-def _stem(word: str) -> str:
-    for suffix in ("ing", "ed", "es", "s"):
-        if word.endswith(suffix) and len(word) - len(suffix) >= 4:
-            return word[: -len(suffix)]
-    return word
 
 
 def _section(text: str, heading: str) -> str:

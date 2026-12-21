@@ -1,9 +1,10 @@
 """Financial analysis: one budget line in one period, a computed flag, a worded note.
 
-Code reads the ledger, computes the variance and picks the flag. The model
-writes one or two sentences about figures it is given. A draft whose flag
-differs from the computed one, or whose note contains a number that is not in
-the cited evidence, is rejected.
+Code reads the ledger, computes the variance, picks the flag and cites the
+ledger line. The model writes one or two sentences about figures it is given
+and has no field for anything else. A note that contains a number that is not
+on the ledger line, leaves out the budget or the actual amount, or states the
+wrong direction is rejected.
 """
 
 from __future__ import annotations
@@ -11,8 +12,9 @@ from __future__ import annotations
 from datetime import datetime
 
 from .. import rules
-from ..agents.proposal_writer import evidence_payload, structured_draft
+from ..agents.proposal_writer import structured_draft
 from ..domain import (
+    Citation,
     Claim,
     Document,
     EvidencePacket,
@@ -24,6 +26,7 @@ from ..domain import (
 )
 from ..harness import HarnessConfig
 from ..models.base import ModelAdapter
+from ..retrieval.text import tokenize
 from ..store import Store
 from .base import (
     Gathered,
@@ -31,7 +34,7 @@ from .base import (
     Parts,
     RequestParts,
     WorkflowSpec,
-    check_citations,
+    numbers_in,
     record_in_force,
     record_packet,
     ref_text,
@@ -40,6 +43,9 @@ from .base import (
 
 SCOPE = "finance"
 RULES_DOC_ID = "FIN-RULES"
+# Words that state a direction. A note may not use the ones that contradict the ledger.
+_OVER = {"over", "above", "overspent", "overspend", "exceeds", "exceeded"}
+_UNDER = {"under", "below", "underspent", "underspend"}
 
 
 def ledger_id(period: str) -> str:
@@ -117,11 +123,12 @@ def write(
                 "category": doc.meta["category"],
                 "text": doc.body,
             },
-            "evidence": evidence_payload(packet),
+            # The model sees the ledger line only. The rule text stays with the reviewer.
+            "ledger_line": next(i.text for i in packet.items if "#line-" in i.chunk_id),
         },
         contract=VarianceNoteDraft,
         limits=harness.limits,
-        max_tokens=300,
+        max_tokens=200,
     )
 
 
@@ -134,27 +141,25 @@ def validate(
     store: Store,
 ) -> ValidationResult:
     issues = Issues()
-    if draft.outcome == "abstain":
-        if draft.flag or draft.note or draft.citations:
-            issues.add("ABSTAIN_WITH_ACTION")
-        return issues.result()
-    if not draft.flag or not draft.note:
-        issues.add("MISSING_ACTION_FIELDS")
-        return issues.result()
     stop, ledger, _rule_doc, computed = _facts(doc, scopes, store, now)
     if stop or ledger is None or computed is None:
         issues.add("VARIANCE_NOT_COMPUTABLE", stop or "")
         return issues.result()
-    if draft.flag not in rules.FLAGS:
-        issues.add("FLAG_UNKNOWN", draft.flag)
-    elif draft.flag != computed.flag:
-        issues.add("FLAG_DIFFERS_FROM_COMPUTED", f"{draft.flag}!={computed.flag}")
-    cited_text = check_citations(draft.citations, packet, issues, "variance_note")
-    if line_chunk(ledger, str(doc.meta["category"])) not in {c.chunk_id for c in draft.citations}:
-        issues.add("LEDGER_LINE_NOT_CITED")
-    extra = unsupported_numbers(draft.note, cited_text)
+    chunk_id = line_chunk(ledger, str(doc.meta["category"]))
+    line_text = next((i.text for i in packet.items if i.chunk_id == chunk_id), None)
+    if line_text is None:
+        issues.add("LEDGER_LINE_NOT_IN_PACKET", chunk_id)
+        return issues.result()
+    extra = unsupported_numbers(draft.note, line_text)
     if extra:
         issues.add("NUMBER_NOT_IN_EVIDENCE", ",".join(extra))
+    stated = set(numbers_in(draft.note))
+    missing = [str(n) for n in (computed.budget, computed.actual) if str(n) not in stated]
+    if missing:
+        issues.add("FIGURES_NOT_STATED", ",".join(missing))
+    wrong_way = _OVER if computed.variance < 0 else _UNDER if computed.variance > 0 else set()
+    if wrong_way & set(tokenize(draft.note)):
+        issues.add("DIRECTION_DIFFERS_FROM_COMPUTED")
     return issues.result()
 
 
@@ -168,7 +173,11 @@ def parts(
 ) -> Parts:
     _stop, ledger, rule_doc, computed = _facts(doc, scopes, store, now)
     assert ledger is not None and rule_doc is not None and computed is not None
-    assert draft.note is not None
+    citation = Citation(
+        doc_id=ledger.doc_id,
+        version=ledger.version,
+        chunk_id=line_chunk(ledger, str(doc.meta["category"])),
+    )
     return (
         {
             "variance_flag": computed.flag,
@@ -176,18 +185,12 @@ def parts(
             "ledger_ref": ref_text(ledger),
         },
         [ledger.ref(), rule_doc.ref()],
-        [Claim(kind="variance_note", text=draft.note, citations=draft.citations)],
+        [Claim(kind="variance_note", text=draft.note, citations=[citation])],
     )
 
 
 def redraft(proposal: Proposal) -> VarianceNoteDraft:
-    claim = proposal.claims[0]
-    return VarianceNoteDraft(
-        outcome="propose",
-        flag=proposal.changes.get("variance_flag"),
-        note=claim.text,
-        citations=claim.citations,
-    )
+    return VarianceNoteDraft(note=proposal.claims[0].text)
 
 
 SPEC = WorkflowSpec(

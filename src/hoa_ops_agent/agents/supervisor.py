@@ -233,14 +233,23 @@ def build_graph(deps: Deps) -> StateGraph:
         doc, spec = request_of(state)
         if spec.write is not None:
             draft, attempts = spec.write(model, doc, packet, deps.harness)
+            # Code may turn a draft down before validation, for a reason it can name.
+            declined = spec.decline(draft, packet, doc) if spec.decline else None
             audit(
                 state,
                 "proposal.drafted",
-                {"workflow": spec.name, "outcome": _outcome(draft), "attempts": attempts},
+                {
+                    "workflow": spec.name,
+                    "outcome": _outcome(draft),
+                    "attempts": attempts,
+                    "declined_by_code": declined,
+                },
                 "proposal_writer",
             )
             update: dict[str, Any] = {"draft": draft.model_dump(mode="json")}
-            if _outcome(draft) == "abstain":
+            if declined:
+                update.update(status=RunStatus.ABSTAINED.value, reason=declined)
+            elif _outcome(draft) == "abstain":
                 update.update(status=RunStatus.ABSTAINED.value, reason="WRITER_DECLINED")
             return update
         request = contractor.as_input(doc)
@@ -402,4 +411,5 @@ def build_graph(deps: Deps) -> StateGraph:
 
 
 def _outcome(draft: Any) -> str:
-    return str(getattr(draft, "outcome", "abstain"))
+    # A draft contract without an outcome field has no way to decline: code decided earlier.
+    return str(getattr(draft, "outcome", "propose"))
