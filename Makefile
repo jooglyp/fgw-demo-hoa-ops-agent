@@ -45,7 +45,7 @@ serve: install ## API and review screen on http://127.0.0.1:8080 (synthetic data
 test: install ## unit, integration and evaluation-kit tests
 	$(RUN) pytest tests/unit tests/integration tests/evals
 
-regression: install ## named regressions: pre-model stop, stale approval, duplicate execution, restart
+regression: install ## named regressions: pre-model stop, stale approval, duplicate execution, restart, desk workflows, review fixes
 	$(RUN) pytest tests/regression
 
 lint: install ## formatting and lint checks

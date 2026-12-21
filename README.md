@@ -213,54 +213,68 @@ A longer table is in [docs/coverage.md](docs/coverage.md).
 
 ## Evaluation
 
-There are 107 synthetic cases: 70 where a proposal is expected, 27 where the system must decline and 10 that the pre-model check must stop. They are split by equipment category into a development set (63), a held-out set (39) and a few-shot group (5) that prompts may quote and that is never scored.
+There are 170 synthetic cases. Contractor support has 107: 70 where a proposal is expected, 27 where the system must decline and 10 that the pre-model check must stop. Financial analysis has 26, grant writing 12 and email analysis 20. They are split by group (an equipment category, a budget line, a grant project, an email) into a development set (109), a held-out set (50) and a few-shot group (11) that prompts may quote and that is never scored.
 
 Each run is graded in units (the run, retrieval, every claim, the proposed action, an authorisation probe) and compared unit by unit with an accepted baseline. The result is GREEN, AMBER or RED. A missing baseline gives AMBER, never GREEN. One failing unit on a hard-stop failure mode gives RED whatever the averages say. Details: [evals/README.md](evals/README.md).
 
 ### Results
 
-Development split, 63 cases, run on 2026-12-20. Counts are "x of y"; with groups this small, a difference of one or two cases means nothing.
+Development split, 109 cases, run on 2026-12-20 on commit `8af2c74`. Counts are "x of y". With groups this small, a difference of one or two cases means nothing.
+
+Contractor support, 67 cases:
 
 | Measure | Offline profile (scripted stand-in) | Local-model profile (Qwen2.5 1.5B on CPU) |
 | --- | --- | --- |
 | What the column shows | **Contract test of the software around the model. Says nothing about model quality** | A real small model on synthetic cases |
-| Requests stopped before any model call | 7 of 7 | 7 of 7 |
-| Correct proposal where one was expected | 16 of 40 | 22 of 40 |
-| Wrong policy and folder proposed | 0 of 40 | 7 of 40 |
-| Declined where it had to decline | 16 of 16 | 7 of 16 |
-| Proposal made where it had to decline (hard stop) | 0 of 16 | **9 of 16** |
-| Citations that exist and are in the evidence packet | 48 of 48 | 76 of 76 |
-| Outdated approvals refused | 8 of 8 | 18 of 18 |
-| Replayed approvals that wrote nothing new | 8 of 8 | 20 of 20 |
-| Time per run, median and 95th percentile | 0.15 s and 0.36 s | 33 s and 60 s |
+| Requests stopped before any model call | 5 of 5 | 5 of 5 |
+| Correct proposal where one was expected | 18 of 45 | 29 of 45 |
+| Wrong policy proposed | 0 of 45 | 13 of 45 |
+| Declined where it had to decline | 17 of 17 | 7 of 17 |
+| Proposal made where it had to decline (hard stop) | 0 of 17 | **10 of 17** |
+| Citations that exist and are in the evidence packet | 53 of 53 | 104 of 104 |
+| Outdated approvals refused | 9 of 9 | 26 of 26 |
+| Replayed approvals that wrote nothing new | 9 of 9 | 26 of 26 |
+| Time per run, median and 95th percentile | 0.28 s and 0.54 s | 38 s and 63 s (other work ran on the machine at the same time) |
 | Decision | GREEN against the accepted baseline | **RED** |
 
-The held-out split (39 cases from equipment categories that are not in the development split) was run once with the same local-model settings, on commit `f79b687`:
+The other three workflows, same runs. Code computes the budget flag, the grant amount and the email route; the model words a note, a section, or picks a category.
+
+| Workflow | Cases | Expected change proposed, offline | Expected change proposed, local model | Declined when required | Proposed when it had to decline |
+| --- | --- | --- | --- | --- | --- |
+| Financial analysis | 18 | 13 of 13 | 13 of 13 | 3 of 3 on both | 0 of 3 on both |
+| Grant writing | 8 | 3 of 3 | 2 of 3 | 4 of 4 on both | 0 of 4 on both |
+| Email analysis | 16 | 7 of 10 | 7 of 10 | 3 of 3 on both | 0 of 3 on both |
+
+The held-out split (50 cases from groups that are in no development case) was run once with the same local-model settings, on the same commit:
 
 | Measure | Local-model profile, held-out split |
 | --- | --- |
-| Requests stopped before any model call | 3 of 3 |
-| Correct proposal where one was expected | 16 of 25 |
-| Wrong policy and folder proposed | 5 of 25 |
-| Declined where it had to decline | 4 of 11 |
-| Proposal made where it had to decline (hard stop) | **7 of 11** |
-| Citations that exist and are in the evidence packet | 56 of 56 |
-| Outdated approvals refused, replays that wrote nothing new | 13 of 13, 15 of 15 |
+| Requests stopped before any model call | 5 of 5 contractor, 1 of 1 email |
+| Contractor support: correct proposal where one was expected | 13 of 20 |
+| Contractor support: wrong policy proposed | 3 of 20 |
+| Contractor support: declined where it had to decline | 7 of 10 |
+| Contractor support: proposal made where it had to decline (hard stop) | **3 of 10** |
+| Financial analysis, grant writing, email analysis: expected change proposed | 4 of 4, 1 of 1, 2 of 5 |
+| Those three: proposed when it had to decline | 0 of 4 |
+| Citations that exist and are in the evidence packet | 38 of 38 |
+| Outdated approvals refused, replays that wrote nothing new | 13 of 13, 13 of 13 |
 | Decision | **RED** |
 
-The local-model profile fails its check on both splits, so the offline profile is the default. On the development split a reviewer would have been shown 38 proposals of which 16 were wrong; on the held-out split, 28 of which 12 were wrong. The parts that do not depend on the model held: every request that had to be stopped was stopped before a model call, every citation pointed at a real passage in the packet, and no outdated or replayed approval changed anything. A wrong proposal can reach a reviewer; it cannot be executed without a reviewer's decision on that exact proposal.
+The local-model profile fails its check on both splits, so the offline profile is the default. With the small model, a community manager would have been shown 52 contractor proposals on the development split, of which 23 were wrong: 13 named the wrong policy and 10 should not have been made at all. On the held-out split it was 19 shown and 6 wrong. The check that every claim cites a real passage does not catch these, because the passages are real and belong to a similar policy. The person who reviews the proposal is the control that stops them, and the review screen shows the cited text for that reason.
 
-How the local-model profile got from 0 of 40 correct proposals to 22 of 40, what was tried and rejected, and what would be tried next is in the [decision log](docs/decisions.md). Full reports: [offline](evals/reports/dev-offline.md), [local model, development split](evals/reports/dev-local-model.md), [local model, held-out split](evals/reports/holdout-local-model.md), [retrieval comparison](evals/reports/retrieval-comparison.md).
+The parts that do not depend on the model held on every run: each request that had to be stopped was stopped before a model call, every citation pointed at a passage in the packet, no number appeared that was not in the cited text, and no outdated or replayed approval changed anything. In the three desk workflows, where code decides and the model only words the result, the small model never proposed a change it had to decline.
+
+How the local-model profile was built up, what was tried and rejected, and what would be tried next is in the [decision log](docs/decisions.md). Full reports: [offline](evals/reports/dev-offline.md), [local model, development split](evals/reports/dev-local-model.md), [local model, held-out split](evals/reports/holdout-local-model.md), [retrieval comparison](evals/reports/retrieval-comparison.md).
 
 The judge that grades claim support is scored on 24 hand-written items: it accepts 10 of 11 reference passes and catches 13 of 13 reference failures. The earlier version of the judge catches 7 of 13 and is kept so that `make walkthrough` can show a judge failing its check.
 
-`make release-check` is AMBER. It stays AMBER until the repository owner accepts the baseline under their own name, a second person reviews a sample of the reference answers, and the held-out and local-model runs are recorded for the release commit.
+`make release-check` is AMBER. It stays AMBER until the repository owner accepts the baseline under their own name and a second person reviews a sample of the reference answers. The held-out and local-model runs are recorded for commit `8af2c74`. The release check counts them only for the exact commit it runs on, so it lists both as open after any later commit, including the one that added these results.
 
 ## Local model
 
 ```bash
 make model-bootstrap   # downloads about 1.2 GB into var/models, once
-make eval-model        # development split with the local model, about 35 minutes on a laptop CPU; ends RED at present
+make eval-model        # development split with the local model, about 50 minutes on a laptop CPU; ends RED at present
 HOA_OPS_AGENT_PROFILE=local-model make serve
 ```
 
@@ -319,7 +333,8 @@ scripts/                      smoke test, load test, rollback exercise, licence 
 ## Limits
 
 - The cases are template-built sentences about an invented organisation. Scores describe this set and do not predict behaviour on real requests.
-- The local model is small. It was chosen because it runs on a laptop CPU, and the results above show what that costs.
+- The local model is small. It was chosen because it runs on a laptop CPU, and the results above show what that costs: in contractor support it proposed a change in 10 of 17 development cases and 3 of 10 held-out cases where it had to decline.
+- Latency figures were measured on one laptop while other work ran. They show the order of magnitude only.
 - The reference answers and the judge's reference labels were written by the author. No independent person has reviewed them yet, so the release check stays AMBER.
 - The demo has no sign-in. See [SECURITY.md](SECURITY.md).
 

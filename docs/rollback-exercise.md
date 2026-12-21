@@ -1,6 +1,6 @@
 # Rollback exercise
 
-A local exercise on the compose stack (API, worker, tool gateway, Postgres). All data is synthetic. Run on 2026-12-20 on one laptop. It can be repeated with:
+A local exercise on the compose stack (API, worker, tool gateway, Postgres). All data is synthetic. Run on 2026-12-20 on one laptop, and repeated the same day on commit `8af2c74` after the review fixes of decision-log entry 18, with the same result. It can be repeated with:
 
 ```bash
 uv run python scripts/rollback_exercise.py

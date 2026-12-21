@@ -15,6 +15,7 @@ An approval never overrides a failed check. It is one of the things checked.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
@@ -191,7 +192,16 @@ def execute(
     trace_id = trace_id_of(run["traceparent"])
     now = clock.now()
 
-    def refuse(code: str) -> ExecutionRefused:
+    known: dict[str, str] = {}
+
+    def refuse(code: str) -> Exception:
+        # Another executor may have applied this very approval while the checks above ran.
+        # Then the resource version has moved and the approval is consumed, and both look
+        # like reasons to refuse. It is a replay, and it reports the first result.
+        key = known.get("effect_key")
+        late = store.get_effect(key) if key else None
+        if late is not None and late.approval_id == approval_id:
+            return _AlreadyApplied(late)
         store.audit(
             "execution.refused",
             actor="executor",
@@ -202,6 +212,42 @@ def execute(
         )
         return ExecutionRefused(code=code)
 
+    try:
+        return _execute(
+            store, approval, run, approval_id, as_of_scopes, expected_run_id, now, refuse, known
+        )
+    except _AlreadyApplied as done:
+        store.audit(
+            "execution.duplicate",
+            actor="executor",
+            now=now,
+            run_id=approval.run_id,
+            trace_id=trace_id,
+            detail={"effect_key": done.effect.effect_key, "approval_id": approval_id},
+        )
+        return done.effect.model_copy(update={"duplicate": True})
+
+
+class _AlreadyApplied(Exception):
+    """Raised inside the executor when a check fails only because this approval was just applied."""
+
+    def __init__(self, effect: Effect) -> None:
+        super().__init__(effect.effect_key)
+        self.effect = effect
+
+
+def _execute(
+    store: Store,
+    approval: Approval,
+    run: dict[str, Any],
+    approval_id: str,
+    as_of_scopes: list[str] | None,
+    expected_run_id: str | None,
+    now: datetime,
+    refuse: Callable[[str], Exception],
+    known: dict[str, str],
+) -> Effect:
+    trace_id = trace_id_of(run["traceparent"])
     with span("executor.execute", traceparent=run["traceparent"], **{"run.id": approval.run_id}):
         if expected_run_id is not None and approval.run_id != expected_run_id:
             raise refuse("APPROVAL_FOR_ANOTHER_RUN")
@@ -209,6 +255,7 @@ def execute(
             raise refuse("NOT_AN_APPROVAL")
         proposal = store.get_proposal(approval.proposal_id)
         effect_key = proposal.digest()
+        known["effect_key"] = effect_key
         prior = store.get_effect(effect_key)
         # A replay of the approval that was already carried out reports the first result.
         # Any other approval goes through every check below, however alike the proposals are.

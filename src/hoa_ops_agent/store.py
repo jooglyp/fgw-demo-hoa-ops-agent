@@ -646,50 +646,60 @@ class Store:
         existing = self.get_effect(effect_key)
         if existing is not None:
             return existing.model_copy(update={"duplicate": True})
+        duplicate = False
         try:
             with self.engine.begin() as conn:
-                head = conn.execute(
-                    sa.select(sa.func.max(documents.c.version)).where(documents.c.doc_id == doc_id)
-                ).scalar()
-                if head != from_version:
-                    raise ExecutionRefused(code="RESOURCE_CHANGED")
-                row = conn.execute(
-                    documents.select().where(
-                        documents.c.doc_id == doc_id, documents.c.version == from_version
-                    )
+                # Looked up again inside the transaction: another executor may have applied
+                # this effect since the lookup above. That is a replay, not a changed resource.
+                seen = conn.execute(
+                    sa.select(effects.c.effect_key).where(effects.c.effect_key == effect_key)
                 ).first()
-                assert row is not None
-                meta = {**json.loads(row.meta), **meta_changes}
-                conn.execute(
-                    documents.insert().values(
-                        doc_id=doc_id,
-                        version=from_version + 1,
-                        kind=row.kind,
-                        scope=row.scope,
-                        title=row.title,
-                        body=row.body,
-                        valid_from=row.valid_from,
-                        valid_to=row.valid_to,
-                        meta=json.dumps(meta, sort_keys=True),
-                        created_at=_iso(now),
+                duplicate = seen is not None
+                if not duplicate:
+                    head = conn.execute(
+                        sa.select(sa.func.max(documents.c.version)).where(
+                            documents.c.doc_id == doc_id
+                        )
+                    ).scalar()
+                    if head != from_version:
+                        raise ExecutionRefused(code="RESOURCE_CHANGED")
+                    row = conn.execute(
+                        documents.select().where(
+                            documents.c.doc_id == doc_id, documents.c.version == from_version
+                        )
+                    ).first()
+                    assert row is not None
+                    meta = {**json.loads(row.meta), **meta_changes}
+                    conn.execute(
+                        documents.insert().values(
+                            doc_id=doc_id,
+                            version=from_version + 1,
+                            kind=row.kind,
+                            scope=row.scope,
+                            title=row.title,
+                            body=row.body,
+                            valid_from=row.valid_from,
+                            valid_to=row.valid_to,
+                            meta=json.dumps(meta, sort_keys=True),
+                            created_at=_iso(now),
+                        )
                     )
-                )
-                conn.execute(
-                    effects.insert().values(
-                        effect_key=effect_key,
-                        run_id=run_id,
-                        approval_id=approval_id,
-                        resource_doc_id=doc_id,
-                        from_version=from_version,
-                        to_version=from_version + 1,
-                        applied_at=_iso(now),
+                    conn.execute(
+                        effects.insert().values(
+                            effect_key=effect_key,
+                            run_id=run_id,
+                            approval_id=approval_id,
+                            resource_doc_id=doc_id,
+                            from_version=from_version,
+                            to_version=from_version + 1,
+                            applied_at=_iso(now),
+                        )
                     )
-                )
-                conn.execute(
-                    approvals.update()
-                    .where(approvals.c.approval_id == approval_id)
-                    .values(state="consumed")
-                )
+                    conn.execute(
+                        approvals.update()
+                        .where(approvals.c.approval_id == approval_id)
+                        .values(state="consumed")
+                    )
         except IntegrityError:
             raced = self.get_effect(effect_key)
             if raced is not None:
@@ -697,7 +707,7 @@ class Store:
             raise ExecutionRefused(code="RESOURCE_CHANGED") from None
         effect = self.get_effect(effect_key)
         assert effect is not None
-        return effect
+        return effect.model_copy(update={"duplicate": True}) if duplicate else effect
 
     def count_effects(self, doc_id: str | None = None) -> int:
         stmt = sa.select(sa.func.count()).select_from(effects)

@@ -70,5 +70,41 @@ def test_concurrent_executions_write_once(env: Env) -> None:
         t.join()
     applied = [r for r in results if getattr(r, "duplicate", None) is False]
     assert len(applied) == 1, results
+    # Every other attempt is told it was a replay. None is told the resource changed.
+    assert all(getattr(r, "duplicate", None) is True for r in results if r not in applied), results
     assert env.service.store.count_effects(doc_id) == 1
     assert env.service.store.current_version(doc_id) == 2
+
+
+def test_a_write_that_missed_the_first_one_is_reported_as_a_replay(env: Env) -> None:
+    """Two executors pass every check at the same moment. The store must tell the second it was a replay."""
+    run_id, view = env.run_to_review()
+    doc_id = view["request"]["doc_id"]
+    approval_id = env.service.decide(run_id, CY, "approve", view["proposal"]["digest"])
+    env.service.drain()
+    store = env.service.store
+    first = store.get_effect(view["proposal"]["digest"])
+    assert first is not None and first.duplicate is False
+    real_lookup = store.get_effect
+    calls = {"n": 0}
+
+    def lookup_that_misses_once(effect_key: str):  # type: ignore[no-untyped-def]
+        calls["n"] += 1
+        return None if calls["n"] == 1 else real_lookup(effect_key)
+
+    store.get_effect = lookup_that_misses_once  # type: ignore[method-assign]
+    try:
+        again = store.apply_effect(
+            effect_key=first.effect_key,
+            run_id=run_id,
+            approval_id=approval_id,
+            doc_id=doc_id,
+            from_version=first.from_version,
+            meta_changes={"work_order_queue": "anything"},
+            now=env.clock.now(),
+        )
+    finally:
+        store.get_effect = real_lookup  # type: ignore[method-assign]
+    assert again.duplicate is True and again.to_version == first.to_version
+    assert store.count_effects(doc_id) == 1
+    assert store.current_version(doc_id) == 2

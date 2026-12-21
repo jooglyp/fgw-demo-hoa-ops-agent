@@ -374,3 +374,44 @@ The one grant run that failed was rejected by validation: the model cited a chun
 - A job lease lasts 60 seconds and is not renewed. A slow job can be picked up by a second worker. The checkpoint and the effect key keep the result correct, and the overlap is paid for twice.
 
 **What this says about the earlier entries.** The offline numbers did not move. The counts for declines in entries before this one were made with the looser grader of finding 8. The development and held-out results for the second corpus in entry 19 use the corrected grader.
+
+## 19. How does the second corpus score with the corrected grader?
+
+**Question.** Entries 13 to 18 changed the corpus, the desk workflows, the validators and the grader. What do the development and held-out splits show on one frozen commit?
+
+**Method.** Commit `8af2c74`. Offline profile and local-model profile on the 109 development cases. Then the 50 held-out cases, once, with the local-model profile and no further change. Reports: `evals/reports/dev-offline.md`, `dev-local-model.md`, `holdout-local-model.md`.
+
+**Result, contractor support.**
+
+| Measure | Development, offline | Development, local model | Held-out, local model |
+| --- | --- | --- | --- |
+| Correct proposal where one was expected | 18 of 45 | 29 of 45 | 13 of 20 |
+| Wrong policy proposed | 0 of 45 | 13 of 45 | 3 of 20 |
+| Declined where it had to decline | 17 of 17 | 7 of 17 | 7 of 10 |
+| Proposal made where it had to decline | 0 of 17 | 10 of 17 | 3 of 10 |
+| Expected policy in the evidence packet | 26 of 45 | 37 of 45 | 18 of 20 |
+| Citations in the packet, numbers in the cited text | 53 of 53 | 104 of 104 | 38 of 38 |
+| Outdated approvals refused, replays with no new write | 9 of 9, 9 of 9 | 26 of 26, 26 of 26 | 9 of 9, 10 of 10 |
+| Runs that ended failed | 0 | 1 | 2 |
+
+Declines by kind, local model: no policy exists, 3 of 5 on development and 2 of 3 held out. Only a withdrawn version exists, 2 of 6 and 1 of 3. A policy exists in a scope the requester may not read, 2 of 6 and 4 of 4.
+
+**Result, desk workflows, local model.** Financial analysis proposed the expected change in 13 of 13 development cases and 4 of 4 held-out cases. Grant writing, 2 of 3 and 1 of 1. Email analysis, 7 of 10 and 2 of 5; the three held-out misses ended declined because no sentence of the email supported the category the model chose. In all three workflows the model proposed nothing in the 14 cases where it had to decline.
+
+**Reading.** The local model is better than the scripted stand-in at finding the right policy and much worse at saying that none applies. Both splits end RED, on hard stops. The held-out rates sit inside the range the development counts allow, so there is no sign that the prompts were fitted to the development cases; with 10 to 20 cases per row the intervals are wide and that is a weak statement. The wrong proposals cite real passages of a similar policy, so the citation checks pass. A separate coverage decision before writing (entry 10) reduced these and did not remove them.
+
+**Decision.** The offline profile stays the default. The local-model results are published as they are. A reviewer is the control for a wrong proposal, and the review screen shows the cited passages. No further prompt work was done after the held-out run, because any change made after reading it would need a new held-out set.
+
+**What would be tried next.** A larger model behind the same adapter. A coverage check done by code on the equipment terms of the policy's "applies to" section, so that the model's choice is confirmed the way the desk workflows confirm theirs. More decline cases, since 17 and 10 are too few to see a change of two or three.
+
+## 20. Can a second executor report a refusal for a change that was applied?
+
+**Question.** A job lease lasts 60 seconds and is not renewed (entry 18). Two executors can therefore work on the same approval. The unique effect key stops a second write. What does the second executor report?
+
+**Finding.** The executor looked for an existing effect once, before its checks. If the first executor wrote between that lookup and the second executor's check of the resource version, the second found the version changed and reported `RESOURCE_CHANGED`. The change had been applied exactly once, and the run could still end as refused. The existing test with six threads accepted any error from the losing threads, so it passed.
+
+**Fix.** A refusal is now preceded by a second look for an effect of this same approval. If one exists the attempt is a replay and returns the first result. The store also looks the effect key up inside the transaction that writes.
+
+**Tests.** `tests/regression/test_duplicate_execution.py`. The six-thread test now requires every losing attempt to be reported as a replay. With the stricter assertion it failed in 2 of 8 runs before the fix and passed in 12 of 12 after. A second test makes the first lookup miss on purpose and checks the store's answer; it does not depend on timing.
+
+**What was not repeated.** The held-out run of entry 19 was made on commit `8af2c74`, before this change. The change is in how the executor reports a race and is not on the path from a request to a proposal, so the run was not repeated. `make release-check` counts evidence only for the exact commit and lists the held-out run as open.
